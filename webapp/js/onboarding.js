@@ -560,7 +560,7 @@ window.Onboarding = (function () {
             </div>`}
           <ul class="onb-points">
             <li>${sticker(`repeat`, `sticker-sm onb-point-icon`, 18)}<span>毎日まず<strong>「今日の復習」</strong>を開きましょう(下のタブの「復習」)。用語カードで「もう一度・難しい・普通・簡単」を選ぶと、次に復習する日が自動で決まり、その日になると今日の復習に並びます。</span></li>
-            <li>${sticker(`x`, `sticker-sm sticker-warn onb-point-icon`, 18)}<span>問題で<strong>間違えた用語は自動で</strong>今日の復習に追加されます。</span></li>
+            <li>${sticker(`x`, `sticker-sm sticker-warn onb-point-icon`, 18)}<span>問題で<strong>間違えた用語は自動で</strong>復習に入ります(覚えた用語は間隔を短くして出し直します)。</span></li>
             <li>${sticker(`flame-fill`, `sticker-sm sticker-gold onb-point-icon`, 18)}<span>1日1問でも続けると<strong>連続学習日数</strong>が伸びます。ホームで記録を確認できます。</span></li>
             <li>${sticker(`star-fill`, `sticker-sm sticker-gold onb-point-icon`, 18)}<span>4択・○×・復習などで<strong>経験値</strong>がたまり、レベルが上がります。3分間の○×<strong>「今日のチャレンジ」</strong>もどうぞ(下のタブの「問題」)。</span></li>
           </ul>`;

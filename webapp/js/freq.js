@@ -15,6 +15,14 @@
 //   matchLevel(quizId, level)  出題頻度の絞り込み(LEVELS: 'all' | 'A' | 'AB')に合うか
 //   weakThemes(opts) / freshThemes(opts)  頻出Aで正解率の低いテーマ / まだあまり解いていないよく出るテーマ
 //   forTakken()                学ぶ目的・目標が宅建士試験か(絞り込みを出すかどうか。未設定も含む)
+//   v15 月ごとの範囲(学習プランの月ごとに出す論点を決める。設定でオンにしたときだけ。Storage `monthScope` = { on, plan }):
+//   MONTH_PLANS / monthPlan() / monthOn() / setMonthOn(on)  プランの一覧 / 使うプラン / オンか / 切り替え
+//   monthCurrent(date)         今月の範囲 { plan, index, month, label, note, themes[テーマ], themeIds[], pastIds[], next }(オフ・範囲外・データなしは null)
+//   monthStatus()              今月の範囲の成績 { …monthCurrent, answered, correct, rate, goal(0.7), reached, rows: [{ theme, m }] }
+//   monthTermIds()             新しい用語の候補(今月 → これまでの月のテーマの基礎知識。オフなどは null)
+//   inTheme(quizId, themeId)   4択(○×の文)がテーマに入るか。テーマ id 'month' は今月の範囲のテーマのどれか
+//   テーマ id 'month' は theme / quizIdsOf / statementCountOf / mastery で今月の範囲をまとめたテーマとして扱う
+//   (#quiz/freq/month・#ox/freq/month で今月の範囲の問題を出せる。themes() の一覧には入れない)
 //   menuPick(kind, opts)       今日のメニュー(js/recommend.js)から: 'basic' → 次に読む基礎知識 { topicId, basicId, theme } /
 //                              'ox' → 頻出Aの○× { nav, name, theme }(どちらも、なければ null)。
 //                              opts: { cat(伸ばしたい分野), topics(読む順のトピック。'basic' で使う), min・count('ox' の文の数・問題数) }
@@ -119,8 +127,123 @@ window.Freq = (function () {
   }
 
   function theme(id) {
+    if (id === MONTH_ID) return monthTheme();
     const ix = index();
     return ix && typeof id === `string` && ix.byId[id] ? ix.byId[id] : null;
+  }
+
+  // ===== v15: 月ごとの範囲 =====
+  // 学習プランの月ごとに、その月に学ぶ論点(テーマ id)を並べる。label は画面に出す短い名前
+  // k10: 2027年10月の試験に向けた10か月プラン(初学者・税理士試験(8月)までは週3時間ほど)。
+  //      宅建業法 → 権利関係のよく出る分野 → 法令上の制限 → (7月は宅建業法の維持)→ 8月から2周目 → 9月に税・その他 → 10月は全範囲
+  const MONTH_ID = `month`;
+  const MONTH_KEY = `monthScope`;
+  const ids = (cat, from, to) => Array.from({ length: to - from + 1 }, (_, i) => `fq-${cat}-${String(from + i).padStart(2, `0`)}`);
+  const KENRI_FIRST = [`fq-kenri-01`, `fq-kenri-03`, `fq-kenri-04`, `fq-kenri-05`, `fq-kenri-07`];
+  const KENRI_SECOND = [`fq-kenri-13`, `fq-kenri-17`, `fq-kenri-18`, `fq-kenri-19`, `fq-kenri-20`, `fq-kenri-21`, `fq-kenri-22`];
+  const MONTH_PLANS = [{
+    id: `k10`,
+    name: `10か月プラン(2027年10月の試験・初学者向け)`,
+    months: [
+      { month: `2026-12`, label: `宅建業法の入口(宅建業の意味・免許)`, themes: ids(`gyoho`, 1, 3) },
+      { month: `2027-01`, label: `宅建業法の前半(免許・宅建士・営業保証金・保証協会・媒介契約)`, themes: ids(`gyoho`, 1, 10) },
+      { month: `2027-02`, label: `宅建業法の後半(重要事項説明・37条書面・8種制限・報酬・監督)`, themes: ids(`gyoho`, 11, 26) },
+      { month: `2027-03`, label: `権利関係のよく出る分野・前半(意思表示・代理・時効・物権変動・抵当権)`, themes: KENRI_FIRST },
+      { month: `2027-04`, label: `権利関係のよく出る分野・後半(売買・賃貸借・借地借家法・区分所有法・相続)`, themes: KENRI_SECOND },
+      { month: `2027-05`, label: `法令上の制限の前半(都市計画法・建築基準法)`, themes: ids(`horei`, 1, 11) },
+      { month: `2027-06`, label: `法令上の制限の後半(盛土規制法・土地区画整理法・農地法・国土利用計画法)`, themes: ids(`horei`, 12, 16) },
+      { month: `2027-07`, label: `宅建業法の維持(税理士試験の直前)`, themes: ids(`gyoho`, 1, 26), note: `新しい範囲には進まず、宅建業法を忘れないように回します。` },
+      { month: `2027-08`, label: `宅建業法と法令上の制限の2回目`, themes: ids(`gyoho`, 1, 26).concat(ids(`horei`, 1, 16)) },
+      { month: `2027-09`, label: `税・その他と権利関係の2回目`, themes: ids(`zei`, 1, 9).concat(ids(`menjo`, 1, 5), KENRI_FIRST, KENRI_SECOND) },
+      { month: `2027-10`, label: `直前期(すべての範囲)`, themes: null },
+    ],
+  }];
+  const MONTH_GOAL = 0.7; // 月末の目標の正解率(学習プランの「7割解けたら次へ」)
+
+  function monthPrefs() {
+    let v = null;
+    try { v = Storage.get(MONTH_KEY, null); } catch (e) { v = null; }
+    return plain(v) ? v : {};
+  }
+
+  function monthPlan() {
+    const p = monthPrefs();
+    return MONTH_PLANS.find((x) => x.id === p.plan) || MONTH_PLANS[0];
+  }
+
+  function monthOn() {
+    return monthPrefs().on === true;
+  }
+
+  function setMonthOn(on) {
+    const p = monthPrefs();
+    return Storage.set(MONTH_KEY, Object.assign({}, p, { on: !!on, plan: monthPlan().id }));
+  }
+
+  // date(YYYY-MM-DD。省略時は今日)の月の範囲。データにあるテーマだけ
+  function monthCurrent(date) {
+    if (!monthOn()) return null;
+    const ix = index();
+    if (!ix) return null;
+    const d = typeof date === `string` && date.length >= 7 ? date : (window.DateUtil ? DateUtil.today() : ``);
+    const ym = d.slice(0, 7);
+    const plan = monthPlan();
+    const i = plan.months.findIndex((m) => m.month === ym);
+    if (i < 0) return null;
+    const m = plan.months[i];
+    const pick = (list) => (Array.isArray(list) ? list : ix.list.map((t) => t.id)).filter((id) => ix.byId[id]);
+    const themeIds = pick(m.themes);
+    if (!themeIds.length) return null;
+    const pastIds = [];
+    plan.months.slice(0, i).forEach((pm) => pick(pm.themes).forEach((id) => { if (!themeIds.includes(id) && !pastIds.includes(id)) pastIds.push(id); }));
+    const nx = plan.months[i + 1] || null;
+    return {
+      plan: plan.id, planName: plan.name, index: i, month: m.month, label: m.label, note: m.note || ``,
+      themes: themeIds.map((id) => ix.byId[id]), themeIds, pastIds, next: nx ? { month: nx.month, label: nx.label } : null,
+    };
+  }
+
+  // テーマ id 'month' として使う、今月の範囲をまとめたテーマ(なければ null)
+  function monthTheme() {
+    const c = monthCurrent();
+    if (!c) return null;
+    return { id: MONTH_ID, name: `今月の範囲(${c.label})`, cat: null, rank: null, virtual: true, themeIds: c.themeIds.slice(), basicIds: [] };
+  }
+
+  function monthStatus() {
+    const c = monthCurrent();
+    if (!c) return null;
+    const all = masteryAll();
+    const rows = c.themes.map((t) => ({ theme: t, m: all[t.id] || blank() }));
+    const answered = rows.reduce((s, r) => s + r.m.answered, 0);
+    const correct = rows.reduce((s, r) => s + r.m.correct, 0);
+    const rate = answered ? correct / answered : 0;
+    // 7割に届いた: 範囲のテーマのうち問題のあるものを1つ以上解いていて、まとめた正解率が7割以上
+    return Object.assign({}, c, { answered, correct, rate, goal: MONTH_GOAL, reached: answered > 0 && rate >= MONTH_GOAL, rows });
+  }
+
+  // 新しい用語の候補(今月 → これまでの月のテーマの基礎知識、重なりなし)。オフ・範囲外・データなしは null
+  function monthTermIds() {
+    const c = monthCurrent();
+    if (!c) return null;
+    const ix = index();
+    const out = [];
+    c.themeIds.concat(c.pastIds).forEach((id) => {
+      const t = ix.byId[id];
+      (t && Array.isArray(t.basicIds) ? t.basicIds : []).forEach((b) => { if (typeof b === `string` && !out.includes(b)) out.push(b); });
+    });
+    return out;
+  }
+
+  // 4択(○×の文)がテーマに入るか
+  function inTheme(quizId, themeId) {
+    const t = themeOfQuiz(quizId);
+    if (!t) return false;
+    if (themeId === MONTH_ID) {
+      const c = monthCurrent();
+      return !!c && c.themeIds.includes(t.id);
+    }
+    return t.id === themeId;
   }
 
   // 4択問題のテーマ(○×の文の id は # の前が元の4択)
@@ -190,6 +313,10 @@ window.Freq = (function () {
 
   // テーマの4択問題(今ある問題だけ)
   function quizIdsOf(themeId) {
+    if (themeId === MONTH_ID) {
+      const c = monthCurrent();
+      return c ? c.themeIds.reduce((a, id) => a.concat(quizIdsOf(id)), []) : [];
+    }
     const ix = index();
     return ix && ix.quizzes[themeId] ? ix.quizzes[themeId].slice() : [];
   }
@@ -215,6 +342,10 @@ window.Freq = (function () {
   }
 
   function statementCountOf(themeId) {
+    if (themeId === MONTH_ID) {
+      const c = monthCurrent();
+      return c ? c.themeIds.reduce((n, id) => n + statementCountOf(id), 0) : 0;
+    }
     const si = statementInfo();
     return si && si.count[themeId] ? si.count[themeId] : 0;
   }
@@ -273,6 +404,19 @@ window.Freq = (function () {
 
   function mastery(themeId) {
     const all = masteryAll();
+    if (themeId === MONTH_ID) {
+      const c = monthCurrent();
+      const m = blank();
+      (c ? c.themeIds : []).forEach((id) => {
+        const x = all[id];
+        if (!x) return;
+        [`mc`, `ox`].forEach((k) => { m[k].answered += x[k].answered; m[k].correct += x[k].correct; });
+      });
+      m.answered = m.mc.answered + m.ox.answered;
+      m.correct = m.mc.correct + m.ox.correct;
+      m.rate = m.answered ? m.correct / m.answered : 0;
+      return m;
+    }
     return all[themeId] || blank();
   }
 
@@ -347,7 +491,14 @@ window.Freq = (function () {
   function menuPick(kind, opts) {
     if (!ready()) return null;
     const o = opts || {};
-    const order = menuOrder(o);
+    // v15: 月ごとの範囲がオンなら、今月の範囲のテーマだけ(プランの並び順。基礎知識は読み終えていないものから)
+    const mc = monthCurrent();
+    const all0 = mc ? masteryAll() : null;
+    const order = mc ? mc.themes.map((t, i) => ({ t, m: all0[t.id] || blank(), i })) : menuOrder(o);
+    if (mc && kind === `ox`) {
+      const min = Number(o.min) || 1;
+      return statementCountOf(MONTH_ID) >= min ? { nav: `#ox/freq/${MONTH_ID}/${o.count || 10}`, name: `今月の範囲`, theme: monthTheme() } : null;
+    }
     if (kind === `basic`) {
       let bp = {};
       try { bp = Storage.get(`basicsProgress`, {}); } catch (e) { bp = {}; }
@@ -380,5 +531,6 @@ window.Freq = (function () {
     RANKS, CATS, LEVELS, LEVEL_LABELS, MIN_ANSWERED,
     ready, info, total, minHits, examLabel, themes, theme, themeOfQuiz, rankOfQuiz, themeOfBasic, rankOfBasic, themesBySection, sectionBest, byRank,
     chipHtml, chipFor, quizIdsOf, statementCountOf, matchLevel, mastery, masteryAll, weakThemes, freshThemes, forTakken, menuPick,
+    MONTH_ID, MONTH_PLANS, MONTH_GOAL, monthPlan, monthOn, setMonthOn, monthCurrent, monthStatus, monthTermIds, monthTheme, inTheme,
   };
 })();

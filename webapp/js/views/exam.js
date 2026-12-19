@@ -741,14 +741,8 @@ window.Views.exam = (function () {
       noteDrill(s);
       markLogged(s, entry, noteAnswers(s));
       awardTermXp(s);
-      const graded = new Set();
-      entry.wrong.forEach((w) => {
-        // 未回答は「もう一度」にしない(解けなかったとは限らず、長い復習間隔を消してしまうため)
-        if (w.chosen === null || !w.termId || graded.has(w.termId) || !AppIndex.termsById[w.termId]) return;
-        graded.add(w.termId);
-        // silent: 学習カレンダーへの記録は下で1回だけにする(問題数ぶん数えない)
-        Srs.grade(w.termId, 1, { silent: true });
-      });
+      // v15: 模擬試験の誤答は解き直し(noteDrill)だけに入れ、用語カードの予定は変えない
+      // (以前は誤答の用語を今日の「もう一度」にしていたため、1回の模擬試験で今日の復習が一気に増えて先に進めなくなっていた)
       if (window.Streak) Streak.recordToday();
     }
     hist.unshift(entry);

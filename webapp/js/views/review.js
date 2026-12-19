@@ -1,5 +1,8 @@
 // 今日の復習ビュー: 間隔反復学習(SRS)
 // 出題順: ①期限が来た復習カード → ②新しい用語(1日あたりの上限は設定の reviewNewLimit。作品由来の俗語 worksOnly は除く)
+// v15: ①は1日の上限(設定の reviewDailyLimit。標準10枚)まで、忘れやすいカードから(Srs.todayReviewIds)。上限を超えた分は次の日以降に回す。
+//      期限の来た復習が上限の8割以上ある日は②を出さない(Srs.newCardsPaused)。新しい用語の標準は1日5語(以前は10語)。
+//      月ごとの範囲(js/freq.js の Freq.monthTermIds)がオンなら、②はその範囲の用語だけ(今月 → これまでの月の順)
 // 画面: 見出し「今日の復習 ⓘ  n / 全体」と細い進捗バー → カード → 画面の下のトレイ
 //       (表のあいだは「答えを見る」、めくると4段階の評価。どちらも同じ位置に出して親指を動かさずに続けられるように)
 // 全部終えたら完了の画面(チェックの輪・3つの数字・次の復習・今日のメニューの次の手順・○×で仕上げる)
@@ -7,7 +10,7 @@
 // 初めての人には一度だけ「復習のしくみ」の図と説明を出す(Storage `seenReviewTip` = true で以後は出さない)
 window.Views = window.Views || {};
 window.Views.review = (function () {
-  const DEFAULT_NEW_LIMIT = 10;
+  const DEFAULT_NEW_LIMIT = 5;
   const LEVEL_ORDER = { 超入門: 0, 初級: 1, 中級: 2, 上級: 3 };
   const TIP_KEY = `seenReviewTip`;
   const ic = (name, size) => UI.icon(name, { size: size || 18 });
@@ -66,6 +69,11 @@ window.Views.review = (function () {
       const i = interests.findIndex((id) => ids.includes(id));
       return i >= 0 ? i : interests.length;
     };
+    // v15: 月ごとの範囲がオンなら、その範囲の用語だけ(並びは範囲の順のまま)
+    const scoped = window.Stats && typeof Stats.monthTermIds === `function` ? Stats.monthTermIds() : null;
+    if (scoped) {
+      return scoped.map((id) => AppIndex.termsById[id]).filter((t) => t && !cards[t.id] && t.worksOnly !== true);
+    }
     // 作品由来の俗語(worksOnly)は新しく出さない(すでにカードがあれば期限の復習としては出る)
     return AppIndex.allTerms
       .filter((t) => !cards[t.id] && t.worksOnly !== true)
@@ -175,12 +183,26 @@ window.Views.review = (function () {
     } catch (e) { /* 記録を戻せなくても復習は続けられる */ }
   }
 
+  // v15: 1日の復習の上限の説明(上限なしの設定なら出さない)
+  function dailyLimitText() {
+    const dl = typeof Srs.dailyLimit === `function` ? Srs.dailyLimit() : 0;
+    if (!dl) return ``;
+    return `<p>復習は1日${dl}枚までです。超えた分は次の日以降に、忘れやすいカードから出します。期限の来た復習が${Math.ceil(dl * 0.8)}枚以上ある日は、新しい用語は出しません。</p>`;
+  }
+
+  // 上限を超えて明日以降に回した復習の一言(なければ空)
+  function deferredText() {
+    const n = typeof Srs.deferredCount === `function` ? Srs.deferredCount() : 0;
+    return n > 0 ? `上限を超えた${n}枚は明日以降に回しました。` : ``;
+  }
+
   // 見出しの ⓘ で開く「復習のしくみ」
   function aboutHtml() {
     const lim = newLimit();
     return `<div class="view-info">
       <p>忘れかけたころに出題する「間隔反復学習」です。カードをめくって意味を思い出せたかを4段階で評価すると、次に出題する日が自動で決まります。</p>
       <p>期限が来た復習を先に出し、${lim ? `そのあと新しい用語を1日${lim}語まで出します` : `新しい用語は出さない設定です`}(<a href="#settings/limit" class="link-inline">設定</a>で変更できます)。</p>
+      ${dailyLimitText()}
       <p class="view-info-keys">キーボード: <kbd>Space</kbd> でめくる / <kbd>1</kbd>〜<kbd>4</kbd> で評価 / <kbd>U</kbd> で元に戻す</p>
     </div>`;
   }
@@ -190,9 +212,13 @@ window.Views.review = (function () {
     if (typeof Srs.migrateIfNeeded === `function`) Srs.migrateIfNeeded();
     const known = Storage.get(`flashcards`, {});
 
-    const reviewQueue = shuffle(Srs.getReviewDueIds().map((id) => AppIndex.termsById[id]).filter(Boolean));
+    // v15: 1日の上限まで・忘れやすいカードから(Srs.todayReviewIds。古い版の Srs なら今までどおり全部を混ぜて出す)
+    const reviewQueue = typeof Srs.todayReviewIds === `function`
+      ? Srs.todayReviewIds().map((id) => AppIndex.termsById[id]).filter(Boolean)
+      : shuffle(Srs.getReviewDueIds().map((id) => AppIndex.termsById[id]).filter(Boolean));
     const todayNew = newToday();
-    const newRemaining = Math.max(0, newLimit() - todayNew.ids.length);
+    const paused = typeof Srs.newCardsPaused === `function` && Srs.newCardsPaused();
+    const newRemaining = paused ? 0 : Math.max(0, newLimit() - todayNew.ids.length);
     const candidates = newCandidates();
     let queue = reviewQueue.map((t) => ({ term: t, isNew: false }))
       .concat(candidates.slice(0, newRemaining).map((t) => ({ term: t, isNew: true })));
@@ -271,7 +297,7 @@ window.Views.review = (function () {
       }
       infoBtn.hidden = false;
       const next = nextDueInfo();
-      const nextText = next ? `次の復習は${next.days === 1 ? `明日` : `${next.days}日後`}(${next.count}件)です。` : ``;
+      const nextText = `${deferredText()}${next ? `次の復習は${next.days === 1 ? `明日` : `${next.days}日後`}(${next.count}件)です。` : ``}`;
       // 今日のメニューの次の手順があれば、それを主ボタンにする(ホームの「今日の復習カード(完了)」から来たときに行き止まりにしない)
       const menu = nextMenuStepAny();
       const menuCta = menu ? { label: `次のメニュー: ${esc(menu.title)}`, nav: menu.nav } : null;
@@ -290,7 +316,7 @@ window.Views.review = (function () {
         el = UI.emptyState({
           icon: `check-circle`,
           title: `今日の復習はありません`,
-          body: `${nextText}${newLimit() ? `新しい用語の上限(1日${newLimit()}語)にも達しています。` : `新しい用語は出さない設定です。`}`,
+          body: `${nextText}${!newLimit() ? `新しい用語は出さない設定です。` : paused ? `復習が多い日なので、新しい用語は出しません。` : `新しい用語の上限(1日${newLimit()}語)にも達しています。`}`,
           cta: menuCta || { label: `用語集を見る`, nav: `#glossary` },
         });
       }
@@ -346,6 +372,7 @@ window.Views.review = (function () {
           ${streak != null ? `<div class="rv-done-stat is-warm"><span class="rv-done-stat-head"><span class="sticker sticker-gold" aria-hidden="true">${ic(`flame-fill`, 16)}</span><strong class="num">${streak}</strong></span><span>日連続</span></div>` : ``}
         </div>
         ${next ? `<p class="rv-done-next">${ic(`calendar`)}<span>次の復習は <b>${next.days === 1 ? `明日` : `${next.days}日後`} ${next.count}枚</b></span></p>` : ``}
+        ${deferredText() ? `<p class="rv-done-next" data-role="deferred">${ic(`clock`)}<span>${esc(deferredText())}</span></p>` : ``}
         <div class="rv-done-actions">
           ${menuNext ? `
             <a class="btn btn-lg btn-block rv-done-menu" href="${esc(menuNext.nav)}" data-role="menu-next">
@@ -425,6 +452,8 @@ window.Views.review = (function () {
       // 評価後のカード(保存できなかったとき=容量不足でも、次に出す日を通知に出せるよう戻り値を使う)
       const graded = Srs.grade(term.id, g);
       const counted = activityCount(day) > actBefore;
+      // v15: 今日評価した復習カードとして上限に数える(新しい用語・今日出した新しい用語の「もう一度」は数えない)
+      const noted = !isNew && !todayNew.ids.includes(term.id) && typeof Srs.noteReviewed === `function` ? Srs.noteReviewed(term.id) : false;
       // v14: 経験値(今日の復習の評価。4択・○×で間違えたときの Srs.grade(…, 1, { silent }) は数えない)。g: 1 もう一度 / 2 難しい / 3 普通 / 4 簡単
       // (付いた XP は「元に戻す」で取り消すために覚えておく)
       let xp = 0;
@@ -451,7 +480,7 @@ window.Views.review = (function () {
       } else {
         session.done += 1;
       }
-      undoStack.push({ term, prevCard, prevKnown, item, g, isNew, day, counted, xp });
+      undoStack.push({ term, prevCard, prevKnown, item, g, isNew, day, counted, xp, noted });
       if (undoStack.length > 20) undoStack.shift();
       renderQueue();
       showCardTop();
@@ -475,6 +504,7 @@ window.Views.review = (function () {
       const last = undoStack.pop();
       if (!last || !document.body.contains(wrap)) return;
       Srs.restore(last.term.id, last.prevCard);
+      if (last.noted && typeof Srs.unnoteReviewed === `function`) Srs.unnoteReviewed(last.term.id);
       // 評価で付けた学習記録も1回分取り消す(評価し直すと二重に数えるため)
       if (last.counted) uncountActivity(last.day);
       // 評価で付けた経験値も取り消す(評価し直すと、はじめての評価と同じ XP が付く)

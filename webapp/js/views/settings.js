@@ -20,6 +20,8 @@ window.Views.settings = (function () {
     xp: `object`, challenge: `object`, numbersStats: `object`, compareStats: `object`, joubunStats: `object`, toolPrefs: `object`, freqPrefs: `object`,
     examSession: `object|null`, examRetryResult: `object|null`,
     examHistory: `array`, examTargets: `array`,
+    // v15: 1日の復習の上限・今日評価した復習カード・月ごとの範囲
+    reviewDailyLimit: `number`, reviewDoneToday: `object`, monthScope: `object`,
     reviewNewLimit: `number`, ttsRate: `number`, lastBackupAt: `number`, backupNoteDismissedAt: `number`,
     installNoteDismissedAt: `number`, schemaVersion: `number`,
     srsMigrated: `boolean`, seenReviewTip: `boolean|number|string`,
@@ -365,8 +367,17 @@ window.Views.settings = (function () {
 
       <div class="card settings-card" data-role="limit-card">
         ${cardTitle(`repeat`, `今日の復習`)}
-        <p class="view-desc">「今日の復習」で1日に出す新しい用語の数です。期限が来た復習はこの数に関係なくすべて出題されます。</p>
+        <p class="view-desc">「今日の復習」で1日に出す新しい用語の数です。期限の来た復習が多い日(復習の上限の8割以上)は、新しい用語を出しません。</p>
         <div data-role="new-limit"></div>
+        <p class="view-desc settings-sub-desc">1日に出す復習カードの上限です。超えた分は次の日以降に、忘れやすいカードから出します。</p>
+        <div data-role="daily-limit"></div>
+      </div>
+
+      <div class="card settings-card" data-role="month-card" hidden>
+        ${cardTitle(`calendar`, `月ごとの範囲`)}
+        <p class="view-desc">学習プランの月ごとに、その月に学ぶ論点だけを「今月の範囲」として出します。オンにすると、ホームに今月の範囲が出て、今日の復習の新しい用語と今日のメニューの基礎知識もその範囲から選びます(宅建士試験向け)。</p>
+        <div data-role="month-toggle"></div>
+        <details class="settings-month-plan" data-role="month-plan"><summary>プランの月ごとの範囲を見る</summary><ol data-role="month-list"></ol></details>
       </div>
 
       ${answerCardHtml()}
@@ -484,7 +495,7 @@ window.Views.settings = (function () {
 
     // ---- 1日の新規用語数 ----
     const limitBox = wrap.querySelector(`[data-role="new-limit"]`);
-    const defaultLimit = (Views.review && Views.review.DEFAULT_NEW_LIMIT) || 10;
+    const defaultLimit = (Views.review && Views.review.DEFAULT_NEW_LIMIT) || 5;
     const currentLimit = Stats.newLimit ? Stats.newLimit() : defaultLimit;
     const presets = [0, 5, 10, 20, 30];
     const limitItems = presets.map((n) => ({
@@ -508,6 +519,57 @@ window.Views.settings = (function () {
       paintSegmented(limitGroup, n);
       if (window.Nav) Nav.refreshBadge();
     });
+
+    // ---- v15: 1日の復習の上限 ----
+    const dailyBox = wrap.querySelector(`[data-role="daily-limit"]`);
+    if (dailyBox && typeof Srs.dailyLimit === `function`) {
+      const defDaily = Srs.DEFAULT_DAILY_LIMIT || 10;
+      const curDaily = Srs.dailyLimit();
+      const dPresets = [5, 10, 20, 30, 0];
+      const dItems = dPresets.map((n) => ({
+        value: n,
+        pressed: n === curDaily,
+        html: n === 0 ? `上限なし` : `${n}枚${n === defDaily ? `<span class="segmented-count">標準</span>` : ``}`,
+      }));
+      if (!dPresets.includes(curDaily)) dItems.push({ value: curDaily, pressed: true, html: `${curDaily}枚<span class="segmented-count">現在</span>` });
+      dailyBox.innerHTML = segmentedHtml(`1日の復習の上限`, dItems);
+      const dGroup = dailyBox.querySelector(`.segmented`);
+      dGroup.classList.add(`settings-limit-seg`);
+      dGroup.addEventListener(`click`, (e) => {
+        const b = e.target.closest(`.segmented-item`);
+        if (!b) return;
+        const n = Number(b.dataset.value);
+        Storage.set(`reviewDailyLimit`, n);
+        if (dPresets.includes(n)) dGroup.querySelectorAll(`.segmented-item`).forEach((x) => { if (!dPresets.includes(Number(x.dataset.value))) x.remove(); });
+        paintSegmented(dGroup, n);
+        if (window.Nav) Nav.refreshBadge();
+      });
+    }
+
+    // ---- v15: 月ごとの範囲(js/freq.js) ----
+    const monthCardEl = wrap.querySelector(`[data-role="month-card"]`);
+    const F = window.Freq;
+    if (monthCardEl && F && typeof F.monthOn === `function` && Array.isArray(F.MONTH_PLANS)) {
+      monthCardEl.hidden = false;
+      const plan = F.monthPlan();
+      const ym = DateUtil.today().slice(0, 7);
+      const fmt = (m) => `${m.slice(0, 4)}年${Number(m.slice(5, 7))}月`;
+      monthCardEl.querySelector(`[data-role="month-list"]`).innerHTML = plan.months
+        .map((m) => `<li${m.month === ym ? ` class="is-current" aria-current="true"` : ``}><b>${esc(fmt(m.month))}</b> ${esc(m.label)}</li>`).join(``);
+      const toggleBox = monthCardEl.querySelector(`[data-role="month-toggle"]`);
+      toggleBox.innerHTML = segmentedHtml(`月ごとの範囲`, [
+        { value: `off`, pressed: !F.monthOn(), html: `オフ` },
+        { value: `on`, pressed: F.monthOn(), html: `オン` },
+      ]);
+      const mGroup = toggleBox.querySelector(`.segmented`);
+      mGroup.addEventListener(`click`, (e) => {
+        const b = e.target.closest(`.segmented-item`);
+        if (!b) return;
+        F.setMonthOn(b.dataset.value === `on`);
+        paintSegmented(mGroup, F.monthOn() ? `on` : `off`);
+        if (window.Nav) Nav.refreshBadge();
+      });
+    }
 
     // ---- テーマ ----
     const themeBox = wrap.querySelector(`[data-role="theme"]`);
@@ -697,7 +759,7 @@ window.Views.settings = (function () {
     });
 
     // ---- ホームのお知らせなどから: 該当のカードへ ----
-    const JUMPS = { profile: `profile-card`, backup: `backup-card`, limit: `limit-card`, targets: `targets-card`, goal: `goal-card`, answer: `answer-card` };
+    const JUMPS = { profile: `profile-card`, backup: `backup-card`, limit: `limit-card`, month: `month-card`, targets: `targets-card`, goal: `goal-card`, answer: `answer-card` };
     const jumpEl = param && Object.prototype.hasOwnProperty.call(JUMPS, param) ? wrap.querySelector(`[data-role="${JUMPS[param]}"]`) : null;
     if (jumpEl) {
       requestAnimationFrame(() => {

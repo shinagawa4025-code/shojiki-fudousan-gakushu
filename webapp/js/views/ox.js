@@ -234,6 +234,8 @@ window.Views.ox = (function () {
     if (scope.type === `topic`) return (s.topicIds || []).includes(scope.id);
     if (scope.type === `quiz`) return Array.isArray(scope.ids) && scope.ids.includes(s.quizId);
     if (scope.type === `theme`) {
+      // v15: テーマ id 'month'(今月の範囲)は範囲のテーマのどれか(Freq.inTheme)
+      if (freqOn() && typeof Freq.inTheme === `function`) return Freq.inTheme(s.quizId, scope.id);
       const t = freqOn() ? Freq.themeOfQuiz(s.quizId) : null;
       return !!t && t.id === scope.id;
     }
@@ -367,6 +369,7 @@ window.Views.ox = (function () {
     if (scope.type === `quiz`) return `間違えた問題の論点`;
     if (scope.type === `theme`) {
       const th = freqTheme(scope.id);
+      if (th && th.virtual) return th.name;
       return th ? `論点: ${th.name}` : `論点`;
     }
     const t = AppIndex.topicsById[scope.id];
@@ -439,7 +442,8 @@ window.Views.ox = (function () {
     if (!ok && termOk && !sess.graded[s.termId]) {
       sess.graded[s.termId] = true;
       // 学習記録(ストリーク)は上で付けているので、ここでは数えない
-      Srs.grade(s.termId, 1, { silent: true });
+      // v15: 覚えた用語は振り出しに戻さず、間隔を半分にして早めに出す(覚えはじめの用語は今までどおり今日の復習へ)
+      if (typeof Srs.softLapse === `function`) Srs.softLapse(s.termId, { silent: true }); else Srs.grade(s.termId, 1, { silent: true });
     }
     // 解き直しの予定: 間違えた文の元の4択を翌日から出し直す(同じ日に何度間違えても登録は1回)
     if (!ok && window.Drill) {

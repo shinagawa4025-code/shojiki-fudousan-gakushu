@@ -74,6 +74,12 @@ window.Views.quiz = (function () {
     return FREQS.includes(f) && (f === `all` || freqOn()) ? f : `all`;
   }
 
+  // v15: 間違えた用語を復習へ(覚えた用語は間隔を半分に。古い版の Srs なら今日の「もう一度」)
+  function softLapse(termId) {
+    if (typeof Srs.softLapse === `function`) Srs.softLapse(termId, { silent: true });
+    else Srs.grade(termId, 1, { silent: true });
+  }
+
   function validTheme(id) {
     return freqOn() && typeof id === `string` && Freq.theme(id) ? id : null;
   }
@@ -81,6 +87,8 @@ window.Views.quiz = (function () {
   // テーマを指定しているときはそのテーマの問題だけ(出題頻度の絞り込みは使わない)
   function matchesFreq(q, freq, theme) {
     if (theme) {
+      // v15: テーマ id 'month'(今月の範囲)は範囲のテーマのどれか(Freq.inTheme)
+      if (freqOn() && typeof Freq.inTheme === `function`) return Freq.inTheme(q.id, theme);
       const t = freqOn() ? Freq.themeOfQuiz(q.id) : null;
       return !!t && t.id === theme;
     }
@@ -998,7 +1006,7 @@ window.Views.quiz = (function () {
     // 選んでいる条件: ボタンの件数と、外せるチップ(「宅建業法 ×」)
     function paintFilterRow() {
       const parts = [];
-      if (themeFilter) parts.push({ key: `theme`, label: `論点: ${themeName(themeFilter)}` });
+      if (themeFilter) parts.push({ key: `theme`, label: themeFilter === `month` ? themeName(themeFilter) : `論点: ${themeName(themeFilter)}` });
       if (levelState.value !== ALL) parts.push({ key: `level`, label: levelLabel(levelState.value) });
       if (formatFilter !== `all`) parts.push({ key: `format`, label: FORMAT_LABELS[formatFilter] });
       if (freqFilter !== `all` && !themeFilter) parts.push({ key: `freq`, label: FREQ_CHIPS[freqFilter] });
@@ -1100,7 +1108,7 @@ window.Views.quiz = (function () {
             b.querySelector(`[data-role="freq-count"]`).textContent = draft.theme ? `` : `${filterQuestions(Object.assign({}, draft, { freq: b.dataset.freq }), false).length}問`;
           });
           freqNote.innerHTML = draft.theme
-            ? `<span>論点「${esc(themeName(draft.theme))}」の問題だけを表示しています。</span><button type="button" class="link-btn" data-role="theme-clear">論点の指定を外す</button>`
+            ? `<span>${draft.theme === `month` ? esc(themeName(draft.theme)) : `論点「${esc(themeName(draft.theme))}」`}の問題だけを表示しています。</span><button type="button" class="link-btn" data-role="theme-clear">${draft.theme === `month` ? `範囲の指定を外す` : `論点の指定を外す`}</button>`
             : `<span>過去の本試験で出た回数のランク(目安)です。</span>`;
         }
         applyBtn.textContent = `この条件で表示(${filterQuestions(draft, false).length}問)`;
@@ -1239,7 +1247,7 @@ window.Views.quiz = (function () {
         <div class="card-actions quiz-finish-actions">
           <button type="button" class="btn btn-lg" data-role="end-filter">${filterIconHtml()}条件を変えて解く</button>
           <button type="button" class="btn btn-secondary btn-lg" data-role="end-first">${ic(`repeat`)}最初の問題へ</button>
-          ${themeFilter && freqOn() && Freq.statementCountOf(themeFilter) ? `<a class="btn btn-secondary btn-lg" href="#ox/freq/${encodeURIComponent(themeFilter)}" data-role="end-ox">${ic(`o-x`)}この論点を○×で確かめる</a>` : ``}
+          ${themeFilter && freqOn() && Freq.statementCountOf(themeFilter) ? `<a class="btn btn-secondary btn-lg" href="#ox/freq/${encodeURIComponent(themeFilter)}" data-role="end-ox">${ic(`o-x`)}${themeFilter === `month` ? `この範囲を` : `この論点を`}○×で確かめる</a>` : ``}
           ${themeFilter ? `<a class="btn btn-ghost" href="#freq">${ic(`star`)}出題頻度ランクへ</a>` : `<a class="btn btn-ghost" href="#home">${ic(`home`)}ホームへ</a>`}
         </div>
       `;
@@ -1423,7 +1431,8 @@ window.Views.quiz = (function () {
     if (window.AnswerLog && QuizEngine.isMcItem(q)) {
       try { AnswerLog.record(q.id, { ok: result === `ok`, unsure: false, src: `quiz` }); } catch (e) { console.error(`[解答の記録] 記録できませんでした`, e); }
     }
-    if (result === `ng` && q.relatedTermId && AppIndex.termsById[q.relatedTermId]) Srs.grade(q.relatedTermId, 1, { silent: true });
+    // v15: 覚えた用語は振り出しに戻さず、間隔を半分にして早めに出す(覚えはじめの用語は今までどおり今日の復習へ。Srs.softLapse)
+    if (result === `ng` && q.relatedTermId && AppIndex.termsById[q.relatedTermId]) softLapse(q.relatedTermId);
     // 解き直しの予定: 間違えたら翌日から出し直し、期限が来た問題に正解したら次の段階へ(記述式は対象外)
     if (window.Drill && QuizEngine.isMcItem(q)) {
       try { return Drill.note(q.id, result === `ok`, `quiz`); } catch (e) { console.error(`[解き直し] 記録できませんでした`, e); }
@@ -2321,7 +2330,7 @@ window.Views.quiz = (function () {
       if (window.Streak) Streak.recordToday();
       // v14: 経験値(自動生成クイズ。確認問題の4択は AnswerLog.record が数える)
       try { if (window.Xp) Xp.award(`mc`, { id: `auto:${termId}`, correct: !!correct, unsure: false, src: `auto` }); } catch (e) { console.error(`[クイズ] 経験値を記録できませんでした`, e); }
-      if (!correct) Srs.grade(termId, 1, { silent: true });
+      if (!correct) softLapse(termId);
     }
 
     function buildAutoCard(it, num) {

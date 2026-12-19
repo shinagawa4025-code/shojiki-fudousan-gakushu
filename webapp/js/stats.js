@@ -26,8 +26,24 @@ window.Stats = (function () {
   }
 
   // ---- 復習・カード ----
+  // 今日出す復習カードの数(v15: 1日の上限まで。Srs.todayReviewIds と同じ数え方)
   function dueReviewCount() {
+    const ids = typeof Srs.todayReviewIds === `function` ? Srs.todayReviewIds() : Srs.getReviewDueIds();
+    return ids.filter((id) => AppIndex.termsById[id]).length;
+  }
+
+  // 期限の来た復習カードのすべて(上限で明日以降に回る分も含む)
+  function dueReviewTotal() {
     return Srs.getReviewDueIds().filter((id) => AppIndex.termsById[id]).length;
+  }
+
+  // v15: 月ごとの範囲(js/freq.js の Freq.monthTermIds)がオンなら、新しい用語の候補はその範囲の用語だけ(今月 → これまでの月の順)。
+  // オフ・データが届く前は null
+  function monthTermIds() {
+    try {
+      const ids = window.Freq && typeof Freq.monthTermIds === `function` ? Freq.monthTermIds() : null;
+      return Array.isArray(ids) ? ids : null;
+    } catch (e) { return null; }
   }
 
   // 学習対象の用語(「作品で学ぶ」専用の俗語 worksOnly は、用語集・復習と同じく数えない)
@@ -38,6 +54,14 @@ window.Stats = (function () {
   function newCount() {
     const cards = Srs.getAllCards();
     return learnTerms().filter((t) => !cards[t.id]).length;
+  }
+
+  // 今日の復習で新しく出せる用語の候補の数(月ごとの範囲がオンなら、その範囲で未学習のもの)
+  function newPoolCount() {
+    const scoped = monthTermIds();
+    if (!scoped) return newCount();
+    const cards = Srs.getAllCards();
+    return scoped.filter((id) => !cards[id] && AppIndex.termsById[id] && AppIndex.termsById[id].worksOnly !== true).length;
   }
 
   // 新規 / 学習中(間隔7日未満) / 定着しはじめ(21日未満) / 定着(21日以上)
@@ -337,9 +361,9 @@ window.Stats = (function () {
     return list.slice().sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   }
 
-  // 「今日の復習」で1日に出す新しい用語の上限(review.js と同じ解釈。壊れた値は標準の10語)
+  // 「今日の復習」で1日に出す新しい用語の上限(review.js と同じ解釈。壊れた値は標準の5語。v15 で10語から変更)
   function newLimit() {
-    const def = (window.Views && Views.review && Views.review.DEFAULT_NEW_LIMIT) || 10;
+    const def = (window.Views && Views.review && Views.review.DEFAULT_NEW_LIMIT) || 5;
     const n = Number(Storage.get(`reviewNewLimit`, def));
     return Number.isFinite(n) && n >= 0 ? Math.min(100, Math.floor(n)) : def;
   }
@@ -348,7 +372,9 @@ window.Stats = (function () {
   function newAvailableToday() {
     const nt = Storage.get(`reviewNewToday`, {});
     const usedToday = nt && nt.date === DateUtil.today() && Array.isArray(nt.ids) ? nt.ids.length : 0;
-    return Math.min(Math.max(0, newLimit() - usedToday), newCount());
+    // v15: 期限の来た復習が上限の8割以上ある日は出さない(Srs.newCardsPaused)
+    if (typeof Srs.newCardsPaused === `function` && Srs.newCardsPaused()) return 0;
+    return Math.min(Math.max(0, newLimit() - usedToday), newPoolCount());
   }
 
   // 学習ペース: 残り日数から最終復習用の予備日を引き、1日あたりに必要な新規学習数を出す
@@ -524,7 +550,7 @@ window.Stats = (function () {
   }
 
   return {
-    examTypes, examType, dueReviewCount, newCount, srsBuckets, termStatus, categoryOf, termsInCategory,
+    examTypes, examType, dueReviewCount, dueReviewTotal, monthTermIds, newCount, newPoolCount, srsBuckets, termStatus, categoryOf, termsInCategory,
     byCategory, byTopic, overall, heatmap, levelOf, weakTerms, examHistory,
     listTargets, addTarget, updateTarget, removeTarget, setPrimary, primaryTarget, pace, newLimit, newAvailableToday,
     officialDates, expectedDates, examResults, isTentative,

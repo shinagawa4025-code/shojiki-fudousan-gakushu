@@ -1,6 +1,20 @@
 // 間隔反復学習(SM-2簡易版)
+// v15: 復習がたまりすぎて先に進めなくならないように
+//   - 1日に出す復習カードの上限(Storage `reviewDailyLimit`。標準10枚・0 は上限なし)。上限を超えた分は次の日以降に回し、
+//     忘れやすいカード(「もう一度」のあと・期限からの遅れが間隔に比べて大きい・覚えやすさが低い)から出す(todayReviewIds)
+//     今日評価した復習カードは Storage `reviewDoneToday` = { date, ids[] } に記録して上限に数える(「もう一度」で今日に戻ったカードは数え直さない)
+//   - 期限の来た復習が上限の8割以上ある日は、新しい用語を出さない(newCardsPaused)
+//   - 「難しい」は少なくとも1日ずつ間隔をのばす(以前は間隔1日のカードがずっと翌日のままだった)
+//   - 間隔5日以上のカードで「もう一度」を押したら、覚え直したあとは1日からではなく元の間隔の2割から再開する(relearn)
+//   - 4択・○×で間違えたとき(softLapse): 間隔2日以上のカードは振り出しに戻さず、間隔を半分にして期限を早める
 window.Srs = (function () {
   const MAX_INTERVAL = 3650; // 次の復習までの最大日数(10年)
+  const DEFAULT_DAILY_LIMIT = 10; // 1日に出す復習カードの標準の上限(新しい用語は別。0 は上限なし)
+  const DAILY_LIMIT_MAX = 300;
+  const NEW_PAUSE_RATIO = 0.8; // 期限の来た復習が上限のこの割合以上なら、その日は新しい用語を出さない
+  const RELEARN_MIN = 5; // この日数以上の間隔で「もう一度」を押したカードは、覚え直したあと元の間隔の一部から再開する
+  const RELEARN_RATIO = 0.2;
+  const DONE_KEY = `reviewDoneToday`;
   const DEFAULT_CARD = () => ({ ease: 2.5, interval: 0, reps: 0, dueDate: todayStr(), lastGrade: null });
 
   // 日付計算はローカル日付基準のDateUtilに委譲(関数名は既存呼び出しとの互換のため維持)
@@ -60,23 +74,33 @@ window.Srs = (function () {
     card.ease = Math.max(1.3, Number(card.ease) || 2.5);
     card.interval = Math.min(MAX_INTERVAL, Math.max(0, Number(card.interval) || 0));
     card.reps = Math.max(0, Math.floor(Number(card.reps) || 0));
+    // 覚え直し中の再開の間隔(v15。壊れた値は使わない)
+    const rl = Math.floor(Number(card.relearn));
+    if (Number.isFinite(rl) && rl >= 1) card.relearn = Math.min(MAX_INTERVAL, rl); else delete card.relearn;
+    const relearning = card.reps === 0 && !!card.relearn;
     if (g === 1) { // もう一度
+      // 長く覚えていたカードは、覚え直したあと元の間隔の2割から再開する(覚え直し中にもう一度押したときは、前の値をそのまま使う)
+      if (card.interval >= RELEARN_MIN) card.relearn = Math.max(1, Math.round(card.interval * RELEARN_RATIO));
       card.reps = 0;
       card.interval = 0;
       card.ease = Math.max(1.3, card.ease - 0.2);
     } else if (g === 2) { // 難しい
-      card.interval = Math.max(1, Math.round((card.interval || 1) * 1.2));
+      // 少なくとも1日ずつのばす(1日 → 2日 → 3日 …。以前は間隔1日のカードがずっと翌日のままだった)
+      card.interval = Math.max((card.interval || 0) + 1, Math.round((card.interval || 1) * 1.2));
       card.ease = Math.max(1.3, card.ease - 0.15);
       card.reps += 1;
     } else if (g === 3) { // 普通
-      card.interval = goodInterval(card);
-      card.reps += 1;
+      card.interval = relearning ? card.relearn : goodInterval(card);
+      card.reps = relearning ? 2 : card.reps + 1;
     } else { // 簡単
       // 「普通」より短くならないようにする(2回目の復習は「普通」が6日固定のため、計算だけだと4日になることがあった)
-      card.interval = Math.max(goodInterval(card) + 1, Math.round((card.interval || 1) * card.ease * 1.3) + 1);
+      card.interval = relearning
+        ? Math.max(card.relearn + 1, Math.round(card.relearn * 1.3))
+        : Math.max(goodInterval(card) + 1, Math.round((card.interval || 1) * card.ease * 1.3) + 1);
       card.ease += 0.15;
-      card.reps += 1;
+      card.reps = relearning ? 2 : card.reps + 1;
     }
+    if (g !== 1) delete card.relearn;
     // 間隔の上限(何年も先の日付・日付として表せない値にならないように)
     card.interval = Math.min(card.interval, MAX_INTERVAL);
     card.dueDate = g === 1 ? todayStr() : addDays(todayStr(), card.interval);
@@ -127,5 +151,109 @@ window.Srs = (function () {
     window.dispatchEvent(new CustomEvent(`srs:change`, { detail: { termId, restored: true } }));
   }
 
-  return { migrateIfNeeded, getCard, getAllCards, isDue, getDueTermIds, getReviewDueIds, grade, nextCard, preview, intervalLabel, restore, todayStr, addDays };
+  // ===== v15: 4択・○×で間違えたとき =====
+  // カードがない・間隔1日以下(覚えはじめ)は今までどおり今日の「もう一度」(grade 1)。
+  // 間隔2日以上のカードは振り出しに戻さず、間隔を半分にして期限を早める(今の期限のほうが早ければそのまま)。覚えやすさは少しだけ下げる
+  function softLapse(termId, opts) {
+    const cards = getAllCards();
+    const prev = cards[termId];
+    const iv = Storage.isPlainObject(prev) ? Math.min(MAX_INTERVAL, Math.max(0, Number(prev.interval) || 0)) : 0;
+    if (!Storage.isPlainObject(prev) || iv < 2) return grade(termId, 1, opts);
+    const card = Object.assign(DEFAULT_CARD(), prev);
+    card.ease = Math.max(1.3, (Number(card.ease) || 2.5) - 0.1);
+    card.reps = Math.max(0, Math.floor(Number(card.reps) || 0));
+    card.interval = Math.max(1, Math.floor(iv / 2));
+    const due = addDays(todayStr(), card.interval);
+    card.dueDate = typeof prev.dueDate === `string` && DateUtil.isValid(prev.dueDate) && prev.dueDate < due ? prev.dueDate : due;
+    delete card.relearn;
+    cards[termId] = card;
+    Storage.set(`srsCards`, cards);
+    window.dispatchEvent(new CustomEvent(`srs:change`, { detail: { termId, soft: true } }));
+    return card;
+  }
+
+  // ===== v15: 1日の復習の上限 =====
+  // 上限(0 は上限なし)。壊れた値は標準の10枚
+  function dailyLimit() {
+    const n = Number(Storage.get(`reviewDailyLimit`, DEFAULT_DAILY_LIMIT));
+    return Number.isFinite(n) && n >= 0 ? Math.min(DAILY_LIMIT_MAX, Math.floor(n)) : DEFAULT_DAILY_LIMIT;
+  }
+
+  // 今日評価した復習カードの ID(新しい用語は含まない)
+  function reviewedToday() {
+    const rec = Storage.get(DONE_KEY, null);
+    if (!Storage.isPlainObject(rec) || rec.date !== todayStr() || !Array.isArray(rec.ids)) return [];
+    return rec.ids.filter((id, i, a) => typeof id === `string` && a.indexOf(id) === i);
+  }
+
+  function noteReviewed(termId) {
+    const ids = reviewedToday();
+    if (ids.includes(termId)) return false;
+    ids.push(termId);
+    Storage.set(DONE_KEY, { date: todayStr(), ids });
+    return true;
+  }
+
+  function unnoteReviewed(termId) {
+    const ids = reviewedToday();
+    if (!ids.includes(termId)) return;
+    Storage.set(DONE_KEY, { date: todayStr(), ids: ids.filter((id) => id !== termId) });
+  }
+
+  // 出す順: 「もう一度」のあとのカード → 期限からの遅れが間隔に比べて大きい → 覚えやすさが低い → 期限が早い
+  function byPriority(cards, today) {
+    const score = (id) => {
+      const c = cards[id];
+      const over = Math.max(0, DateUtil.diffDays(c.dueDate, today) || 0);
+      return over / Math.max(1, Number(c.interval) || 0);
+    };
+    return (a, b) => {
+      const ca = cards[a];
+      const cb = cards[b];
+      const ra = Number(ca.lastGrade) === 1 ? 0 : 1;
+      const rb = Number(cb.lastGrade) === 1 ? 0 : 1;
+      return ra - rb || score(b) - score(a) || (Number(ca.ease) || 2.5) - (Number(cb.ease) || 2.5)
+        || (ca.dueDate < cb.dueDate ? -1 : ca.dueDate > cb.dueDate ? 1 : 0) || (a < b ? -1 : a > b ? 1 : 0);
+    };
+  }
+
+  // 期限の来たカードのうち、今のデータにある用語のもの(削除された用語のカードで上限を使わないように。索引がなければすべて)
+  function dueKnownIds() {
+    const ix = window.AppIndex && window.AppIndex.termsById;
+    const ids = getReviewDueIds();
+    return ix ? ids.filter((id) => ix[id]) : ids;
+  }
+
+  // 今日出す復習カード(上限まで・出す順)。今日すでに評価して「もう一度」で今日に戻ったカードは上限に数えずに先頭に出す
+  function todayReviewIds() {
+    const cards = getAllCards();
+    const today = todayStr();
+    const due = dueKnownIds().sort(byPriority(cards, today));
+    const limit = dailyLimit();
+    if (!limit) return due;
+    const done = reviewedToday();
+    const again = due.filter((id) => done.includes(id));
+    const rest = due.filter((id) => !done.includes(id));
+    return again.concat(rest.slice(0, Math.max(0, limit - done.length)));
+  }
+
+  // 上限を超えたため、明日以降に回る復習カードの数
+  function deferredCount() {
+    return Math.max(0, dueKnownIds().length - todayReviewIds().length);
+  }
+
+  // 今日は新しい用語を出さないか(期限の来た復習+今日評価した復習が上限の8割以上)
+  function newCardsPaused() {
+    const limit = dailyLimit();
+    if (!limit) return false;
+    const done = reviewedToday();
+    const waiting = dueKnownIds().filter((id) => !done.includes(id)).length;
+    return waiting + done.length >= Math.ceil(limit * NEW_PAUSE_RATIO);
+  }
+
+  return {
+    migrateIfNeeded, getCard, getAllCards, isDue, getDueTermIds, getReviewDueIds, grade, nextCard, preview, intervalLabel, restore, todayStr, addDays,
+    softLapse, dailyLimit, reviewedToday, noteReviewed, unnoteReviewed, todayReviewIds, deferredCount, newCardsPaused,
+    DEFAULT_DAILY_LIMIT, DAILY_LIMIT_MAX,
+  };
 })();

@@ -929,3 +929,9 @@ body.onb-open .sheet-backdrop { z-index: 180; }
   .onb-foot { padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px), calc((100% - 600px) / 2)); padding-right: max(var(--sp-4), env(safe-area-inset-right, 0px), calc((100% - 600px) / 2)); }
   .onb-top { padding-left: max(var(--sp-4), env(safe-area-inset-left, 0px), calc((100% - 600px) / 2)); padding-right: max(var(--sp-2), calc((100% - 600px) / 2 - var(--sp-3))); }
 }
+
+/* v15: 設定の「今日の復習」の2つ目の説明・月ごとの範囲のプラン */
+.settings-sub-desc { margin-top: var(--sp-3); }
+.settings-month-plan { margin-top: var(--sp-2); }
+.settings-month-plan ol { margin: var(--sp-2) 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+.settings-month-plan li.is-current { font-weight: 700; }

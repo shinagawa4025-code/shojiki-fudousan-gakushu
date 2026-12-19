@@ -1394,6 +1394,38 @@ window.Views.home = (function () {
     return sec;
   }
 
+  // v15: 今月の範囲(設定の「月ごとの範囲」をオンにしたとき。js/freq.js の Freq.monthStatus)。
+  // 範囲の名前・範囲の4択と○×の正解率と月末の目標(7割)・範囲の4択(#quiz/freq/month)と○×(#ox/freq/month)の入口・来月の範囲。
+  // 公開版では Freq が詳細の束にあるので、届くまでは出さない(refreshAfterDetail で差し込む)
+  function monthCard(ctx) {
+    if (!ctx || ctx.variant !== `exam`) return null;
+    const F = window.Freq;
+    if (!F || typeof F.monthStatus !== `function`) return null;
+    const s = safe(() => F.monthStatus(), null);
+    if (!s) return null;
+    const mc = safe(() => F.quizIdsOf(F.MONTH_ID).length, 0);
+    const ox = safe(() => F.statementCountOf(F.MONTH_ID), 0);
+    const pct = Math.max(0, Math.min(100, Math.round(s.rate * 100)));
+    const mon = Number(s.month.slice(5, 7));
+    const goal = Math.round(s.goal * 100);
+    const sec = el(`section`, `card home-month`);
+    sec.setAttribute(`aria-labelledby`, `home-month-title`);
+    sec.innerHTML = `
+      <h3 class="card-title home-month-title" id="home-month-title">${ic(`calendar`, 18)}<span>今月の範囲(${mon}月)</span></h3>
+      <p class="home-month-label">${esc(s.label)}</p>
+      ${s.note ? `<p class="view-desc">${esc(s.note)}</p>` : ``}
+      <div class="progress-bar home-month-bar" role="progressbar" aria-label="今月の範囲の正解率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      <p class="home-month-rate">${s.answered
+        ? `正解率 <b class="num">${pct}%</b>(${s.answered}問)。月末の目標は${goal}%${s.reached ? `で、もう届いています` : `です`}。`
+        : `まだ解いていません。月末の目標は正解率${goal}%です。`}</p>
+      <div class="card-actions home-month-actions">
+        ${mc ? `<a class="btn btn-sm" href="#quiz/freq/${F.MONTH_ID}" data-role="month-mc">${ic(`pencil-check`, 16)}<span>4択で解く</span><span class="num">${mc}問</span></a>` : ``}
+        ${ox ? `<a class="btn btn-sm btn-secondary" href="#ox/freq/${F.MONTH_ID}" data-role="month-ox">${ic(`o-x`, 16)}<span>○×で解く</span><span class="num">${ox}文</span></a>` : ``}
+      </div>
+      ${s.next ? `<p class="view-desc home-month-next">来月: ${esc(s.next.label)}</p>` : ``}`;
+    return sec;
+  }
+
   // メニューを全部終えた日は、ゴールの節(画面の外ならマスコット)から紙吹雪を1回だけ(このタブの中で1日1回。動きを減らす設定では出ない)
   const CONFETTI_KEY = `fudomana.menuConfetti`;
   function celebrate(wrap) {
@@ -1445,6 +1477,7 @@ window.Views.home = (function () {
     if (ctx.variant === `exam`) {
       const analysis = analysisSection(ctx);
       place(main, menuCard(ctx, null, used, menu), 0);
+      place(main, safe(() => monthCard(ctx), null), 1);
       place(main, examHero(ctx, used, hero), 1);
       news.forEach((n) => place(main, n, 2));
       place(side, weekCard(ctx), 3);
@@ -1528,6 +1561,15 @@ window.Views.home = (function () {
         const sub = btn && btn.querySelector(`small`);
         if (btn) btn.setAttribute(`href`, info.st.next.nav);
         if (sub) sub.textContent = `${info.st.next.title}・約${info.st.next.minutes}分`;
+      }
+    }
+    // v15: 今月の範囲(Freq が届いてから作れる)
+    if (!live.main.querySelector(`.home-month`)) {
+      const mcard = safe(() => monthCard(live.ctx), null);
+      if (mcard) {
+        mcard.style.order = `1`;
+        const menuEl = live.main.querySelector(`.home-menu`);
+        if (menuEl) menuEl.after(mcard); else live.main.prepend(mcard);
       }
     }
     const oldNews = live.main.querySelector(`.home-news`);

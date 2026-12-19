@@ -108,6 +108,11 @@ window.Recommend = (function () {
     try { return window.Freq && typeof Freq.menuPick === `function` ? Freq.menuPick(kind, o) : null; } catch (e) { return null; }
   }
 
+  // v15: 月ごとの範囲(js/freq.js)がオンで、今月が範囲に入っているか(データが届く前は false)
+  function monthActive() {
+    try { return !!(window.Freq && typeof Freq.monthCurrent === `function` && Freq.monthCurrent()); } catch (e) { return false; }
+  }
+
   function menuTheme(opts, variant, typeId) {
     if (opts.theme !== undefined) return opts.theme;
     if (variant !== `exam`) return generalPlan().theme;
@@ -124,6 +129,8 @@ window.Recommend = (function () {
       const p = typeId === `takken` ? freqPick(`basic`, { cat: focusId, topics: order }) : null;
       const b = p ? topicBasics(p.topicId) : null;
       if (b && AppIndex.termsById[p.basicId]) return { topic: b.topic, basicId: p.basicId, basic: AppIndex.termsById[p.basicId], done: b.done, total: b.total, freq: p.theme };
+      // v15: 月ごとの範囲がオンで、今月の範囲の基礎知識を読み終えていたら、範囲の外は勧めない(④を出さない)
+      if (typeId === `takken` && monthActive()) return null;
       const t = nextTheme({ order });
       if (t) return t;
     }
