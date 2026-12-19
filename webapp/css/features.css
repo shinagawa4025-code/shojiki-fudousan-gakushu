@@ -935,3 +935,4 @@ body.onb-open .sheet-backdrop { z-index: 180; }
 .settings-month-plan { margin-top: var(--sp-2); }
 .settings-month-plan ol { margin: var(--sp-2) 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
 .settings-month-plan li.is-current { font-weight: 700; }
+.settings-month-plan summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
