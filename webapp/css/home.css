@@ -441,3 +441,9 @@ a.theme-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent;
 .home-month-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .home-month-actions .num { margin-left: 4px; }
 .home-month-bar { flex: none; height: 10px; }
+
+/* v15.1: 過去問のサイト(宅建試験ドットコム)への入口 */
+.home-kakomon { display: flex; flex-direction: column; gap: 8px; }
+.home-kakomon-title { display: flex; align-items: center; gap: 8px; margin: 0; }
+.home-kakomon .view-desc { margin: 0; }
+.home-kakomon-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }

@@ -1394,6 +1394,25 @@ window.Views.home = (function () {
     return sec;
   }
 
+  // v15.1: 過去問のサイト(宅建試験ドットコム)への入口。宅建士試験が目標のときだけ。
+  // 別のサイトなので新しいタブで開く(ネットが要る。オフラインでもホームはそのまま出る。リンクを押したときだけつながらない)
+  const KAKOMON_LINKS = [
+    { label: `過去問`, url: `https://takken-siken.com/kakomon.php`, icon: `pencil-check` },
+    { label: `一問一答`, url: `https://takken-siken.com/marubatu.php`, icon: `o-x` },
+  ];
+  function kakomonCard(ctx) {
+    if (!ctx || ctx.variant !== `exam` || ctx.typeId !== `takken`) return null;
+    const sec = el(`section`, `card home-kakomon`);
+    sec.setAttribute(`aria-labelledby`, `home-kakomon-title`);
+    sec.innerHTML = `
+      <h3 class="card-title home-kakomon-title" id="home-kakomon-title">${ic(`external`, 18)}<span>過去問のサイト</span></h3>
+      <p class="view-desc">宅建試験ドットコム(別のサイト・新しいタブで開きます。ネットが必要です)</p>
+      <div class="card-actions home-kakomon-actions">
+        ${KAKOMON_LINKS.map((x) => `<a class="btn btn-secondary" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" data-role="kakomon-link" aria-label="${esc(`宅建試験ドットコムの${x.label}(新しいタブで開く)`)}">${ic(x.icon, 16)}<span>${esc(x.label)}</span>${ic(`external`, 14)}</a>`).join(``)}
+      </div>`;
+    return sec;
+  }
+
   // v15: 今月の範囲(設定の「月ごとの範囲」をオンにしたとき。js/freq.js の Freq.monthStatus)。
   // 範囲の名前・範囲の4択と○×の正解率と月末の目標(7割)・範囲の4択(#quiz/freq/month)と○×(#ox/freq/month)の入口・来月の範囲。
   // 公開版では Freq が詳細の束にあるので、届くまでは出さない(refreshAfterDetail で差し込む)
@@ -1419,8 +1438,8 @@ window.Views.home = (function () {
         ? `正解率 <b class="num">${pct}%</b>(${s.answered}問)。月末の目標は${goal}%${s.reached ? `で、もう届いています` : `です`}。`
         : `まだ解いていません。月末の目標は正解率${goal}%です。`}</p>
       <div class="card-actions home-month-actions">
-        ${mc ? `<a class="btn btn-sm" href="#quiz/freq/${F.MONTH_ID}" data-role="month-mc">${ic(`pencil-check`, 16)}<span>4択で解く</span><span class="num">${mc}問</span></a>` : ``}
-        ${ox ? `<a class="btn btn-sm btn-secondary" href="#ox/freq/${F.MONTH_ID}" data-role="month-ox">${ic(`o-x`, 16)}<span>○×で解く</span><span class="num">${ox}文</span></a>` : ``}
+        ${mc ? `<a class="btn" href="#quiz/freq/${F.MONTH_ID}" data-role="month-mc">${ic(`pencil-check`, 16)}<span>4択で解く</span><span class="num">${mc}問</span></a>` : ``}
+        ${ox ? `<a class="btn btn-secondary" href="#ox/freq/${F.MONTH_ID}" data-role="month-ox">${ic(`o-x`, 16)}<span>○×で解く</span><span class="num">${ox}文</span></a>` : ``}
       </div>
       ${s.next ? `<p class="view-desc home-month-next">来月: ${esc(s.next.label)}</p>` : ``}`;
     return sec;
@@ -1481,6 +1500,7 @@ window.Views.home = (function () {
       place(main, examHero(ctx, used, hero), 1);
       news.forEach((n) => place(main, n, 2));
       place(side, weekCard(ctx), 3);
+      place(side, safe(() => kakomonCard(ctx), null), 3);
       // 今週やること: 次にやることのあと。PCでは右の列。行き先は次にやることより先に決め、次にやることでは重ねない
       const week = safe(() => planRows(ctx, used), []);
       place(main, nextSectionExam(ctx, used, !analysis, new Set(week.map((r) => r.nav))), 4);
