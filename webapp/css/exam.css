@@ -157,7 +157,7 @@ body.exam-active .subnav { display: none; }
 .exam-topbar-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-width: 0; }
 .exam-topbar-actions { display: flex; gap: var(--sp-2); flex-shrink: 0; }
 /* ボタンの文字は折り返さない(「一覧」「中断」が1文字ずつ縦に並ばないように) */
-.exam-topbar-actions .btn { min-height: 44px; padding: var(--sp-1) var(--sp-3); white-space: nowrap; flex-shrink: 0; }
+.exam-topbar-actions .btn { min-height: 44px; min-width: 44px; padding: var(--sp-1) var(--sp-3); white-space: nowrap; flex-shrink: 0; }
 
 /* 残り時間(経過時間)の札: 大きな太い数字。10分を切ると注意の色、5分を切ると赤みのある色 */
 .exam-timer {
