@@ -955,3 +955,21 @@ body.has-storage-banner .review-view .review-grade-row { bottom: calc(var(--stor
 }
 /* PC(サイドバーのある幅)はサイドバーに同じ入口があるので出さない */
 @media (min-width: 1024px) { .hub-tiles { display: none; } }
+
+/* v16: 広いPC(1440px以上)では、4択の「解説を見る」を開いたら問題と解説を左右に並べる(行き来を減らす)。
+   左: 見出し・問題文・記述ア〜エ・選択肢(今までと同じ 760px の列。判定のバーの中身もこの列にそろったまま) / 右: 解説(選択肢ごとの○×と注・全体の解説・関連リンク) */
+@media (min-width: 1440px) {
+  .quiz-stepper:has(.quiz-steps > .quiz-card.is-current.is-explained) { max-width: var(--content-max); }
+  .quiz-stepper .quiz-steps > .quiz-card.is-current.is-explained {
+    display: grid;
+    grid-template-columns: minmax(0, 760px) minmax(0, 1fr);
+    grid-template-rows: repeat(5, auto) 1fr;
+    column-gap: var(--sp-7);
+    align-items: start;
+  }
+  .quiz-stepper .quiz-steps > .quiz-card.is-current.is-explained > * { grid-column: 1; }
+  .quiz-stepper .quiz-steps > .quiz-card.is-current.is-explained > [data-role="body"] { display: contents; }
+  .quiz-stepper .quiz-steps > .quiz-card.is-current.is-explained [data-role="body"] > * { grid-column: 1; }
+  .quiz-stepper .quiz-steps > .quiz-card.is-current.is-explained [data-role="body"] > .quiz-after { grid-column: 2; grid-row: 1 / -1; }
+  .quiz-stepper .quiz-steps > .quiz-card.is-current.is-explained [data-role="body"] > .quiz-after > :first-child { margin-top: 0; }
+}

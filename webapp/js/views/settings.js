@@ -22,6 +22,8 @@ window.Views.settings = (function () {
     examHistory: `array`, examTargets: `array`,
     // v15: 1日の復習の上限・今日評価した復習カード・月ごとの範囲
     reviewDailyLimit: `number`, reviewDoneToday: `object`, monthScope: `object`,
+    // v16: 過去問の結果の記録
+    kakomonLog: `object`,
     reviewNewLimit: `number`, ttsRate: `number`, lastBackupAt: `number`, backupNoteDismissedAt: `number`,
     installNoteDismissedAt: `number`, schemaVersion: `number`,
     srsMigrated: `boolean`, seenReviewTip: `boolean|number|string`,

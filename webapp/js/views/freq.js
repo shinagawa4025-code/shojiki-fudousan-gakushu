@@ -4,6 +4,8 @@
 // 行ごとに自分の成績(4択の最後の結果と○×の文ごとの最後の結果。js/freq.js の mastery)と、そのテーマの4択(#quiz/freq/<テーマID>)・
 // ○×(#ox/freq/<テーマID>)を始めるボタン。選んだタブは履歴の state(fState)と Storage `freqPrefs`.tab に残す
 // あわせて window.FreqUi.renderProgress(el): 学習の進捗(#progress)の「頻出Aで伸ばしたい論点」のカード
+// v16: 「過去問の結果を記録」のカード(#freq/log で開く)。回(平成28年度〜令和7年度の12回)と問の番号を選んで ○/× を押すと、
+//      その問の主な論点の成績に入る(js/freq.js の logKakomon)。記録したら問の番号を1つ進める(続けて入れやすいように)
 window.Views = window.Views || {};
 window.Views.freq = (function () {
   const PREFS_KEY = `freqPrefs`;
@@ -148,7 +150,7 @@ window.Views.freq = (function () {
     const savedTab = Storage.isPlainObject(hs.fState) ? hs.fState.tab : null;
     const pick = [param, target && target.cat, savedTab, loadPrefs().tab].find((x) => cats.some((c) => c.id === x));
     let tab = pick || (cats[0] ? cats[0].id : null);
-    const all = Freq.masteryAll();
+    let all = Freq.masteryAll();
     const countA = Freq.themes().filter((t) => t.rank === `A`).length;
 
     wrap.innerHTML = `
@@ -166,6 +168,7 @@ window.Views.freq = (function () {
           <a class="btn btn-sm btn-secondary" href="#ox/freq/A" data-role="all-ox">${ic(`o-x`, 16)}頻出Aを○×で</a>
         </div>` : ``}
       </section>
+      ${logCardHtml()}
       <div class="segmented freq-tabs" role="group" aria-label="分野" data-role="tabs">
         ${cats.map((c) => `<button type="button" class="segmented-item" data-cat="${c.id}" aria-pressed="${c.id === tab}" aria-label="${esc(c.full)}(${Freq.themes().filter((t) => t.cat === c.id).length}論点)"><span>${esc(c.name)}</span><span class="segmented-count num" aria-hidden="true">${Freq.themes().filter((t) => t.cat === c.id).length}</span></button>`).join(``)}
       </div>
@@ -196,6 +199,15 @@ window.Views.freq = (function () {
 
     paint();
     saveState();
+    // v16: 過去問の結果を記録したら、論点ごとの成績を描き直す
+    const logCard = bindLog(wrap, () => { all = Freq.masteryAll(); paint(); });
+    if (param === `log` && logCard) {
+      requestAnimationFrame(() => {
+        UI.scrollIntoView(logCard, `start`);
+        const sel = logCard.querySelector(`[data-role="log-exam"]`);
+        if (sel) sel.focus({ preventScroll: true });
+      });
+    }
     // #freq/<テーマID>: その行へ(強調して、フォーカスも移す)
     if (target) {
       const row = listEl.querySelector(`#freq-${CSS.escape(target.id)}`);
@@ -208,6 +220,81 @@ window.Views.freq = (function () {
         });
       }
     }
+  }
+
+  // ===== v16: 過去問の結果を記録 =====
+  function logCardHtml() {
+    const exams = Freq.pastExams();
+    if (!exams.length) return ``;
+    const last = loadPrefs().logExam;
+    const sel = exams.some((e) => e.id === last) ? last : exams[0].id;
+    return `
+      <section class="card freq-log" id="freq-log" aria-labelledby="freq-log-title" tabindex="-1">
+        <h3 class="card-title freq-log-title" id="freq-log-title">${ic(`pencil-check`, 18)}<span>過去問の結果を記録</span></h3>
+        <p class="view-desc">宅建試験ドットコムなどで解いた本試験の結果を入れると、下の論点ごとの成績に入ります(${esc(exams[exams.length - 1].label)}〜${esc(exams[0].label)}の${exams.length}回)。</p>
+        <div class="freq-log-form">
+          <label class="freq-log-field"><span>回</span>
+            <select class="field-select" data-role="log-exam">${exams.map((e) => `<option value="${esc(e.id)}"${e.id === sel ? ` selected` : ``}>${esc(e.label)}</option>`).join(``)}</select>
+          </label>
+          <label class="freq-log-field"><span>問</span>
+            <input class="field-input num" type="number" min="1" max="50" step="1" inputmode="numeric" value="1" data-role="log-no">
+          </label>
+          <div class="freq-log-btns">
+            <button type="button" class="btn" data-role="log-ok">${ic(`check`, 18)}正解</button>
+            <button type="button" class="btn btn-secondary" data-role="log-ng">${ic(`x`, 18)}不正解</button>
+          </div>
+        </div>
+        <p class="freq-log-msg" data-role="log-msg" aria-live="polite"></p>
+        <ul class="freq-log-list" data-role="log-list"></ul>
+      </section>`;
+  }
+
+  function logListHtml() {
+    const list = Freq.kakomonRecent(10);
+    if (!list.length) return ``;
+    return list.map((r) => `
+      <li class="freq-log-row">
+        <span class="freq-log-mark ${r.ok ? `is-ok` : `is-ng`}" aria-hidden="true">${r.ok ? `○` : `×`}</span>
+        <span class="freq-log-text">${esc(r.exam.label)} 問${r.no}${r.theme ? `<small>${esc(r.theme.name)}</small>` : ``}</span>
+        <button type="button" class="btn btn-icon freq-log-del" data-key="${esc(r.key)}" aria-label="${esc(`${r.exam.label} 問${r.no}の記録を消す`)}">${ic(`trash`, 18)}</button>
+      </li>`).join(``);
+  }
+
+  function bindLog(wrap, onChange) {
+    const card = wrap.querySelector(`[data-role="log-exam"]`) ? wrap.querySelector(`.freq-log`) : null;
+    if (!card) return null;
+    const examEl = card.querySelector(`[data-role="log-exam"]`);
+    const noEl = card.querySelector(`[data-role="log-no"]`);
+    const msg = card.querySelector(`[data-role="log-msg"]`);
+    const listEl = card.querySelector(`[data-role="log-list"]`);
+    const paintList = () => { listEl.innerHTML = logListHtml(); };
+    const record = (ok) => {
+      const no = Math.floor(Number(noEl.value));
+      if (!Number.isInteger(no) || no < 1 || no > 50) {
+        msg.textContent = `問の番号は1〜50で入れてください。`;
+        noEl.focus();
+        return;
+      }
+      const r = Freq.logKakomon(examEl.value, no, ok);
+      if (!r) { msg.textContent = `記録できませんでした。`; return; }
+      Storage.set(PREFS_KEY, Object.assign({}, loadPrefs(), { logExam: examEl.value }));
+      msg.textContent = `${r.exam.label} 問${r.no}を${ok ? `正解` : `不正解`}で記録しました${r.theme ? `(論点: ${r.theme.name})` : ``}。`;
+      if (no < 50) noEl.value = String(no + 1);
+      paintList();
+      onChange();
+    };
+    card.querySelector(`[data-role="log-ok"]`).addEventListener(`click`, () => record(true));
+    card.querySelector(`[data-role="log-ng"]`).addEventListener(`click`, () => record(false));
+    listEl.addEventListener(`click`, (e) => {
+      const b = e.target.closest(`.freq-log-del`);
+      if (!b) return;
+      Freq.unlogKakomon(b.dataset.key);
+      msg.textContent = `記録を消しました。`;
+      paintList();
+      onChange();
+    });
+    paintList();
+    return card;
   }
 
   return { render, _internal: { rangeText, basicLink } };

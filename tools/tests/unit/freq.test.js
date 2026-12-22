@@ -119,7 +119,7 @@ test('成績: 4択は最後の結果・○×は文ごとの最後の結果(今�
   t.eq(m.mc, { answered: 3, correct: 1 }, '4択: 3問中1問正解');
   t.eq(m.ox, { answered: 3, correct: 1 }, '○×: 3文中1文正解');
   t.ok(m.answered === 6 && m.correct === 2 && Math.abs(m.rate - 1 / 3) < 1e-9, '合わせて 6中2(33%)', m);
-  t.eq(F.mastery('fq-kenri-01'), { answered: 0, correct: 0, rate: 0, mc: { answered: 0, correct: 0 }, ox: { answered: 0, correct: 0 } }, '解いていないテーマは 0');
+  t.eq(F.mastery('fq-kenri-01'), { answered: 0, correct: 0, rate: 0, mc: { answered: 0, correct: 0 }, ox: { answered: 0, correct: 0 }, kk: { answered: 0, correct: 0 } }, '解いていないテーマは 0');
   t.eq(F.mastery('nothing').answered, 0, '知らないテーマも 0');
   setKey(ctx, 'quizHistory', 'junk');
   setKey(ctx, 'oxStats', [1, 2]);

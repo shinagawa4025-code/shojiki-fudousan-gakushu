@@ -14,7 +14,7 @@
 const CATS = ['gyoho', 'kenri', 'horei', 'zei', 'menjo'];
 const RANKS = ['A', 'B', 'C'];
 const THEME_KEYS = ['id', 'name', 'cat', 'topicId', 'section', 'basicIds', 'hits', 'questions', 'rank', 'last'];
-const TOP_KEYS = ['asOf', 'exams', 'method', 'rankRule', 'themes', 'quizTheme'];
+const TOP_KEYS = ['asOf', 'exams', 'method', 'rankRule', 'themes', 'quizTheme', 'past', 'sources'];
 const NAME_MAX = 40; // テーマの名前の長さの目安
 const METHOD_MAX = 300; // 説明の長さの目安
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

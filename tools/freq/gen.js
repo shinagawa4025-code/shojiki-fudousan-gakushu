@@ -201,6 +201,7 @@ function generate(opts) {
     out.push('//               hits(出た回数。主な論点としてか、1問の中のほかの選択肢で問われた論点として), questions(そのテーマが主な論点の問題数),');
     out.push('//               rank, last(最後に出た回の id。出ていなければ null) }]');
     out.push('//   quizTheme { 問題ID: テーマID }(宅建の分野が付いた4択はすべていずれかのテーマへ。○×の文は元の4択のテーマに従う)');
+    out.push('//   past      { 回の id: [問1〜問50 の主な論点のテーマ ID] }(v16。過去問の結果の記録を論点の成績に入れるため。問題の文は載せない)');
     out.push('// テーマの id は公開後は変えない(成績の集計と絞り込みが id で引くため)');
     out.push('window.APP_DATA = window.APP_DATA || {};');
     if (cfg.source) {
@@ -238,6 +239,16 @@ function generate(opts) {
       if (!qs.length) return;
       out.push(`    // ${t.id} ${t.name}`);
       for (let i = 0; i < qs.length; i += 4) out.push('    ' + qs.slice(i, i + 4).map((q) => `'${q}': ${lit(t.id)},`).join(' '));
+    });
+    out.push('  },');
+    // v16: 回ごとの問1〜問50の主な論点(過去問の結果の記録 → 論点の成績)
+    out.push('  past: {');
+    exams.forEach((e) => {
+      const byNo = new Map(past.filter((r) => r.exam === e.id).map((r) => [r.no, r.primary]));
+      const list = Array.from({ length: QUESTIONS_PER_EXAM }, (_, i) => byNo.get(i + 1) || null);
+      out.push(`    '${e.id}': [`);
+      for (let i = 0; i < list.length; i += 5) out.push('      ' + list.slice(i, i + 5).map((t) => (t ? lit(t) : 'null')).join(', ') + ',');
+      out.push('    ],');
     });
     out.push('  },');
     out.push('};');

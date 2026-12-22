@@ -23,6 +23,10 @@
 //   inTheme(quizId, themeId)   4択(○×の文)がテーマに入るか。テーマ id 'month' は今月の範囲のテーマのどれか
 //   テーマ id 'month' は theme / quizIdsOf / statementCountOf / mastery で今月の範囲をまとめたテーマとして扱う
 //   (#quiz/freq/month・#ox/freq/month で今月の範囲の問題を出せる。themes() の一覧には入れない)
+//   v16 過去問の結果の記録(宅建試験ドットコムなどで解いた本試験の結果。Storage `kakomonLog` = { '回#問': { ok, at, t, c, w } }):
+//   pastExams() / pastTheme(回, 問)       記録できる回(新しい順)/ その問の主な論点(data/frequency.js の past)
+//   logKakomon(回, 問, ok) / unlogKakomon(key) / kakomonRecent(n)  記録する(最後の結果を残す)/ 消す / 新しい順の記録
+//   成績(mastery)の kk に、問ごとの最後の結果を主な論点に入れる(answered・correct にも足す)
 //   menuPick(kind, opts)       今日のメニュー(js/recommend.js)から: 'basic' → 次に読む基礎知識 { topicId, basicId, theme } /
 //                              'ox' → 頻出Aの○× { nav, name, theme }(どちらも、なければ null)。
 //                              opts: { cat(伸ばしたい分野), topics(読む順のトピック。'basic' で使う), min・count('ox' の文の数・問題数) }
@@ -235,6 +239,78 @@ window.Freq = (function () {
     return out;
   }
 
+  // ===== v16: 過去問の結果の記録 =====
+  const KK_KEY = `kakomonLog`;
+  const KK_MAX = 50; // 1回の問題数
+
+  // 記録できる回(データの順 = 新しい順)。{ id, label }
+  function pastExams() {
+    const f = data();
+    if (!f || !plain(f.past) || !Array.isArray(f.exams)) return [];
+    return f.exams.filter((e) => plain(e) && Array.isArray(f.past[e.id])).map((e) => ({ id: e.id, label: e.label }));
+  }
+
+  // その回のその問の主な論点(なければ null)
+  function pastTheme(examId, no) {
+    const f = data();
+    if (!f || !plain(f.past) || typeof examId !== `string` || !hasOwn(f.past, examId) || !Array.isArray(f.past[examId])) return null;
+    if (!Number.isInteger(no) || no < 1 || no > KK_MAX) return null;
+    const id = f.past[examId][no - 1];
+    return typeof id === `string` ? theme(id) : null;
+  }
+
+  // 保存した記録(壊れた行は読まない)
+  function kakomonLog() {
+    let v = null;
+    try { v = Storage.get(KK_KEY, {}); } catch (e) { v = {}; }
+    const out = {};
+    if (!plain(v)) return out;
+    Object.keys(v).forEach((k) => {
+      const m = /^([^#]+)#(\d{1,2})$/.exec(k);
+      const r = v[k];
+      if (!m || !plain(r) || typeof r.ok !== `boolean`) return;
+      const no = Number(m[2]);
+      if (no < 1 || no > KK_MAX) return;
+      out[k] = { ok: r.ok, at: typeof r.at === `string` ? r.at : ``, t: Number.isFinite(r.t) ? r.t : 0, c: cnt(r.c), w: cnt(r.w) };
+    });
+    return out;
+  }
+
+  // 記録する(同じ問は最後の結果で上書きし、正解・不正解の回数も数える)。戻り値 { key, exam, no, ok, theme } / 記録できなければ null
+  function logKakomon(examId, no, ok) {
+    const n = Number(no);
+    const ex = pastExams().find((e) => e.id === examId);
+    if (!ex || !Number.isInteger(n) || n < 1 || n > KK_MAX || typeof ok !== `boolean`) return null;
+    const key = `${examId}#${n}`;
+    const log = kakomonLog();
+    const prev = log[key] || { c: 0, w: 0 };
+    log[key] = { ok, at: window.DateUtil ? DateUtil.today() : ``, t: Date.now(), c: prev.c + (ok ? 1 : 0), w: prev.w + (ok ? 0 : 1) };
+    if (!Storage.set(KK_KEY, log)) return null;
+    try { window.dispatchEvent(new CustomEvent(`kakomon:change`, { detail: { key } })); } catch (e) { /* 知らせられなくても記録は残る */ }
+    return { key, exam: ex, no: n, ok, theme: pastTheme(examId, n) };
+  }
+
+  function unlogKakomon(key) {
+    const log = kakomonLog();
+    if (!hasOwn(log, key)) return false;
+    delete log[key];
+    Storage.set(KK_KEY, log);
+    try { window.dispatchEvent(new CustomEvent(`kakomon:change`, { detail: { key, removed: true } })); } catch (e) { /* 無視 */ }
+    return true;
+  }
+
+  // 新しい順の記録 [{ key, exam, no, ok, at, c, w, theme }](n 件まで)
+  function kakomonRecent(n) {
+    const log = kakomonLog();
+    const exams = pastExams();
+    const list = Object.keys(log).map((key) => {
+      const [id, no] = key.split(`#`);
+      const ex = exams.find((e) => e.id === id) || { id, label: id };
+      return Object.assign({ key, exam: ex, no: Number(no), theme: pastTheme(id, Number(no)) }, log[key]);
+    }).sort((a, b) => (b.t - a.t) || (a.key < b.key ? -1 : 1));
+    return typeof n === `number` ? list.slice(0, n) : list;
+  }
+
   // 4択(○×の文)がテーマに入るか
   function inTheme(quizId, themeId) {
     const t = themeOfQuiz(quizId);
@@ -358,7 +434,7 @@ window.Freq = (function () {
 
   // ---- 成績 ----
   const cnt = (v) => (typeof v === `number` && Number.isFinite(v) && v > 0 ? v : 0);
-  const blank = () => ({ answered: 0, correct: 0, rate: 0, mc: { answered: 0, correct: 0 }, ox: { answered: 0, correct: 0 } });
+  const blank = () => ({ answered: 0, correct: 0, rate: 0, mc: { answered: 0, correct: 0 }, ox: { answered: 0, correct: 0 }, kk: { answered: 0, correct: 0 } });
 
   function masteryAll() {
     const ix = index();
@@ -393,10 +469,19 @@ window.Freq = (function () {
       m.ox.answered += 1;
       if (typeof v.lastOk === `boolean` ? v.lastOk : w === 0) m.ox.correct += 1;
     });
+    // v16: 過去問の結果の記録(問ごとの最後の結果を、その問の主な論点へ)
+    const kk = kakomonLog();
+    Object.keys(kk).forEach((key) => {
+      const [exam, no] = key.split(`#`);
+      const t = pastTheme(exam, Number(no));
+      if (!t || !out[t.id]) return;
+      out[t.id].kk.answered += 1;
+      if (kk[key].ok) out[t.id].kk.correct += 1;
+    });
     Object.keys(out).forEach((id) => {
       const m = out[id];
-      m.answered = m.mc.answered + m.ox.answered;
-      m.correct = m.mc.correct + m.ox.correct;
+      m.answered = m.mc.answered + m.ox.answered + m.kk.answered;
+      m.correct = m.mc.correct + m.ox.correct + m.kk.correct;
       m.rate = m.answered ? m.correct / m.answered : 0;
     });
     return out;
@@ -410,10 +495,10 @@ window.Freq = (function () {
       (c ? c.themeIds : []).forEach((id) => {
         const x = all[id];
         if (!x) return;
-        [`mc`, `ox`].forEach((k) => { m[k].answered += x[k].answered; m[k].correct += x[k].correct; });
+        [`mc`, `ox`, `kk`].forEach((k) => { m[k].answered += x[k].answered; m[k].correct += x[k].correct; });
       });
-      m.answered = m.mc.answered + m.ox.answered;
-      m.correct = m.mc.correct + m.ox.correct;
+      m.answered = m.mc.answered + m.ox.answered + m.kk.answered;
+      m.correct = m.mc.correct + m.ox.correct + m.kk.correct;
       m.rate = m.answered ? m.correct / m.answered : 0;
       return m;
     }
@@ -531,6 +616,7 @@ window.Freq = (function () {
     RANKS, CATS, LEVELS, LEVEL_LABELS, MIN_ANSWERED,
     ready, info, total, minHits, examLabel, themes, theme, themeOfQuiz, rankOfQuiz, themeOfBasic, rankOfBasic, themesBySection, sectionBest, byRank,
     chipHtml, chipFor, quizIdsOf, statementCountOf, matchLevel, mastery, masteryAll, weakThemes, freshThemes, forTakken, menuPick,
+    pastExams, pastTheme, logKakomon, unlogKakomon, kakomonRecent, kakomonCount: () => Object.keys(kakomonLog()).length,
     MONTH_ID, MONTH_PLANS, MONTH_GOAL, monthPlan, monthOn, setMonthOn, monthCurrent, monthStatus, monthTermIds, monthTheme, inTheme,
   };
 })();

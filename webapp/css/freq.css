@@ -116,3 +116,23 @@
   .freq-prog-actions { width: 100%; }
   .freq-prog-actions .btn { flex: 1 1 0; }
 }
+
+/* v16: 過去問の結果を記録 */
+.freq-log { display: flex; flex-direction: column; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.freq-log-title { display: flex; align-items: center; gap: 8px; margin: 0; }
+.freq-log .view-desc { margin: 0; }
+.freq-log-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); }
+.freq-log-field { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-sm); font-weight: 700; }
+.freq-log-field .field-select { min-width: 11em; min-height: 44px; }
+.freq-log-field .field-input { width: 5em; min-height: 44px; text-align: center; }
+.freq-log-btns { display: flex; gap: var(--sp-2); }
+.freq-log-btns .btn { min-height: 44px; }
+.freq-log-msg { margin: 0; min-height: 1.5em; font-size: var(--fs-sm); }
+.freq-log-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.freq-log-row { display: flex; align-items: center; gap: var(--sp-2); padding: 2px 0; border-top: 1px solid var(--color-border); }
+.freq-log-mark { width: 1.6em; text-align: center; font-weight: 800; }
+.freq-log-mark.is-ok { color: var(--color-success); }
+.freq-log-mark.is-ng { color: var(--color-danger); }
+.freq-log-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.freq-log-text small { color: var(--color-text-muted); }
+.freq-log-del { min-width: 44px; min-height: 44px; }

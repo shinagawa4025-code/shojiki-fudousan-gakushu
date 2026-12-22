@@ -1406,8 +1406,9 @@ window.Views.home = (function () {
     sec.setAttribute(`aria-labelledby`, `home-kakomon-title`);
     sec.innerHTML = `
       <h3 class="card-title home-kakomon-title" id="home-kakomon-title">${ic(`external`, 18)}<span>過去問のサイト</span></h3>
-      <p class="view-desc">宅建試験ドットコム(別のサイト・新しいタブで開きます。ネットが必要です)</p>
+      <p class="view-desc">宅建試験ドットコム(別のサイト・新しいタブで開きます。ネットが必要です)。解いた結果は「結果を記録」から入れると、論点ごとの成績に入ります</p>
       <div class="card-actions home-kakomon-actions">
+        <a class="btn" href="#freq/log" data-role="kakomon-log">${ic(`pencil-check`, 16)}<span>結果を記録</span></a>
         ${KAKOMON_LINKS.map((x) => `<a class="btn btn-secondary" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" data-role="kakomon-link" aria-label="${esc(`宅建試験ドットコムの${x.label}(新しいタブで開く)`)}">${ic(x.icon, 16)}<span>${esc(x.label)}</span>${ic(`external`, 14)}</a>`).join(``)}
       </div>`;
     return sec;
