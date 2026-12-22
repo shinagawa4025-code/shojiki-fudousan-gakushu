@@ -72,6 +72,8 @@ const PRECACHE_URLS = [
   `./data/content/q5_shohi_c.js`,
   `./data/content/q5_styled_a.js`,
   `./data/content/q5_styled_b.js`,
+  `./data/content/q6_kenri.js`,
+  `./data/content/q6_horei.js`,
   `./data/content/q2_fix.js`,
   `./data/frequency.js`,
   `./data/numbers.js`,

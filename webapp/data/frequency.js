@@ -493,17 +493,18 @@ window.APP_DATA.frequency = {
     'quiz-K4-120': `fq-gyoho-26`, 'quiz-K5-036': `fq-gyoho-26`,
     // fq-kenri-01 意思表示
     'quiz-L2-001': `fq-kenri-01`, 'quiz-L2-002': `fq-kenri-01`, 'quiz-L4-001': `fq-kenri-01`, 'quiz-L4-003': `fq-kenri-01`,
+    'quiz-L6-001': `fq-kenri-01`, 'quiz-L6-002': `fq-kenri-01`, 'quiz-L6-003': `fq-kenri-01`, 'quiz-L6-004': `fq-kenri-01`,
     // fq-kenri-02 制限行為能力者
     'quiz-L2-004': `fq-kenri-02`, 'quiz-L2-005': `fq-kenri-02`, 'quiz-L4-002': `fq-kenri-02`,
     // fq-kenri-03 代理
     'quiz-L2-006': `fq-kenri-03`, 'quiz-L2-007': `fq-kenri-03`, 'quiz-L2-008': `fq-kenri-03`, 'quiz-L4-005': `fq-kenri-03`,
-    'quiz-L5-001': `fq-kenri-03`,
+    'quiz-L5-001': `fq-kenri-03`, 'quiz-L6-005': `fq-kenri-03`, 'quiz-L6-006': `fq-kenri-03`, 'quiz-L6-007': `fq-kenri-03`,
     // fq-kenri-04 時効
     'quiz-L2-009': `fq-kenri-04`, 'quiz-L2-010': `fq-kenri-04`, 'quiz-L4-006': `fq-kenri-04`, 'quiz-L4-007': `fq-kenri-04`,
-    'quiz-L4-008': `fq-kenri-04`, 'quiz-L5-002': `fq-kenri-04`,
+    'quiz-L4-008': `fq-kenri-04`, 'quiz-L5-002': `fq-kenri-04`, 'quiz-L6-008': `fq-kenri-04`, 'quiz-L6-009': `fq-kenri-04`,
     // fq-kenri-05 物権変動と登記(対抗要件)
     'quiz-L2-011': `fq-kenri-05`, 'quiz-L2-012': `fq-kenri-05`, 'quiz-L2-013': `fq-kenri-05`, 'quiz-L2-014': `fq-kenri-05`,
-    'quiz-L4-009': `fq-kenri-05`,
+    'quiz-L4-009': `fq-kenri-05`, 'quiz-L6-010': `fq-kenri-05`, 'quiz-L6-011': `fq-kenri-05`, 'quiz-L6-012': `fq-kenri-05`,
     // fq-kenri-06 不動産登記法
     'quiz-L2-056': `fq-kenri-06`, 'quiz-L2-057': `fq-kenri-06`, 'quiz-L2-058': `fq-kenri-06`, 'quiz-L2-059': `fq-kenri-06`,
     'quiz-L2-060': `fq-kenri-06`, 'quiz-Q2-001': `fq-kenri-06`, 'quiz-L4-055': `fq-kenri-06`, 'quiz-L4-056': `fq-kenri-06`,
@@ -511,7 +512,7 @@ window.APP_DATA.frequency = {
     'quiz-L5-007': `fq-kenri-06`,
     // fq-kenri-07 抵当権
     'quiz-L2-019': `fq-kenri-07`, 'quiz-L2-020': `fq-kenri-07`, 'quiz-L4-016': `fq-kenri-07`, 'quiz-L4-017': `fq-kenri-07`,
-    'quiz-L4-018': `fq-kenri-07`, 'quiz-L4-019': `fq-kenri-07`, 'quiz-L5-003': `fq-kenri-07`,
+    'quiz-L4-018': `fq-kenri-07`, 'quiz-L4-019': `fq-kenri-07`, 'quiz-L5-003': `fq-kenri-07`, 'quiz-L6-013': `fq-kenri-07`,
     // fq-kenri-08 根抵当権
     'quiz-L4-020': `fq-kenri-08`,
     // fq-kenri-09 留置権・先取特権・質権
@@ -566,31 +567,38 @@ window.APP_DATA.frequency = {
     // fq-kenri-29 民法総則(無効・取消し・条件・不在者など)
     'quiz-L2-003': `fq-kenri-29`, 'quiz-L4-004': `fq-kenri-29`,
     // fq-horei-01 都市計画区域と区域区分
-    'quiz-J2-001': `fq-horei-01`,
+    'quiz-J2-001': `fq-horei-01`, 'quiz-J6-001': `fq-horei-01`, 'quiz-J6-002': `fq-horei-01`, 'quiz-J6-003': `fq-horei-01`,
+    'quiz-J6-004': `fq-horei-01`, 'quiz-J6-005': `fq-horei-01`, 'quiz-J6-006': `fq-horei-01`, 'quiz-J6-007': `fq-horei-01`,
     // fq-horei-02 地域地区(用途地域など)
-    'quiz-J4-002': `fq-horei-02`, 'quiz-J4-004': `fq-horei-02`, 'quiz-J4-005': `fq-horei-02`,
+    'quiz-J4-002': `fq-horei-02`, 'quiz-J4-004': `fq-horei-02`, 'quiz-J4-005': `fq-horei-02`, 'quiz-J6-008': `fq-horei-02`,
+    'quiz-J6-009': `fq-horei-02`, 'quiz-J6-010': `fq-horei-02`, 'quiz-J6-011': `fq-horei-02`, 'quiz-J6-012': `fq-horei-02`,
     // fq-horei-03 地区計画
-    'quiz-J5-010': `fq-horei-03`,
+    'quiz-J5-010': `fq-horei-03`, 'quiz-J6-013': `fq-horei-03`, 'quiz-J6-014': `fq-horei-03`, 'quiz-J6-015': `fq-horei-03`,
+    'quiz-J6-016': `fq-horei-03`,
     // fq-horei-04 都市計画の決定手続・都市施設と都市計画事業
     'quiz-J2-002': `fq-horei-04`, 'quiz-J2-003': `fq-horei-04`, 'quiz-J2-004': `fq-horei-04`, 'quiz-J4-001': `fq-horei-04`,
-    'quiz-J4-003': `fq-horei-04`, 'quiz-J5-001': `fq-horei-04`, 'quiz-J5-002': `fq-horei-04`,
+    'quiz-J4-003': `fq-horei-04`, 'quiz-J5-001': `fq-horei-04`, 'quiz-J5-002': `fq-horei-04`, 'quiz-J6-017': `fq-horei-04`,
     // fq-horei-05 開発許可の要否
-    'quiz-J2-005': `fq-horei-05`, 'quiz-J4-007': `fq-horei-05`, 'quiz-J4-010': `fq-horei-05`,
+    'quiz-J2-005': `fq-horei-05`, 'quiz-J4-007': `fq-horei-05`, 'quiz-J4-010': `fq-horei-05`, 'quiz-J6-018': `fq-horei-05`,
+    'quiz-J6-019': `fq-horei-05`, 'quiz-J6-020': `fq-horei-05`, 'quiz-J6-021': `fq-horei-05`, 'quiz-J6-022': `fq-horei-05`,
     // fq-horei-06 開発許可の手続・許可後の制限
     'quiz-J2-006': `fq-horei-06`, 'quiz-J2-007': `fq-horei-06`, 'quiz-J4-006': `fq-horei-06`, 'quiz-J4-008': `fq-horei-06`,
-    'quiz-J4-009': `fq-horei-06`, 'quiz-J5-003': `fq-horei-06`,
+    'quiz-J4-009': `fq-horei-06`, 'quiz-J5-003': `fq-horei-06`, 'quiz-J6-023': `fq-horei-06`, 'quiz-J6-024': `fq-horei-06`,
     // fq-horei-07 建築基準法(建築確認・単体規定など)
     'quiz-J2-008': `fq-horei-07`, 'quiz-J2-009': `fq-horei-07`, 'quiz-J2-014': `fq-horei-07`, 'quiz-J4-011': `fq-horei-07`,
     'quiz-J4-017': `fq-horei-07`, 'quiz-J4-019': `fq-horei-07`, 'quiz-J4-020': `fq-horei-07`, 'quiz-J5-004': `fq-horei-07`,
     // fq-horei-08 建築基準法(道路・接道義務)
-    'quiz-J4-014': `fq-horei-08`,
+    'quiz-J4-014': `fq-horei-08`, 'quiz-J6-025': `fq-horei-08`, 'quiz-J6-026': `fq-horei-08`, 'quiz-J6-027': `fq-horei-08`,
+    'quiz-J6-028': `fq-horei-08`, 'quiz-J6-029': `fq-horei-08`, 'quiz-J6-030': `fq-horei-08`, 'quiz-J6-031': `fq-horei-08`,
     // fq-horei-09 建築基準法(用途制限)
-    'quiz-J2-010': `fq-horei-09`, 'quiz-J4-012': `fq-horei-09`, 'quiz-J4-013': `fq-horei-09`,
+    'quiz-J2-010': `fq-horei-09`, 'quiz-J4-012': `fq-horei-09`, 'quiz-J4-013': `fq-horei-09`, 'quiz-J6-032': `fq-horei-09`,
+    'quiz-J6-033': `fq-horei-09`, 'quiz-J6-034': `fq-horei-09`, 'quiz-J6-035': `fq-horei-09`, 'quiz-J6-036': `fq-horei-09`,
     // fq-horei-10 建築基準法(建蔽率・容積率・防火地域)
     'quiz-J2-011': `fq-horei-10`, 'quiz-J2-012': `fq-horei-10`, 'quiz-J4-015': `fq-horei-10`, 'quiz-J4-018': `fq-horei-10`,
-    'quiz-J5-005': `fq-horei-10`,
+    'quiz-J5-005': `fq-horei-10`, 'quiz-J6-037': `fq-horei-10`, 'quiz-J6-038': `fq-horei-10`, 'quiz-J6-039': `fq-horei-10`,
     // fq-horei-11 建築基準法(高さ制限)
-    'quiz-J2-013': `fq-horei-11`, 'quiz-J4-016': `fq-horei-11`,
+    'quiz-J2-013': `fq-horei-11`, 'quiz-J4-016': `fq-horei-11`, 'quiz-J6-040': `fq-horei-11`, 'quiz-J6-041': `fq-horei-11`,
+    'quiz-J6-042': `fq-horei-11`, 'quiz-J6-043': `fq-horei-11`, 'quiz-J6-044': `fq-horei-11`, 'quiz-J6-045': `fq-horei-11`,
     // fq-horei-12 盛土規制法
     'quiz-J2-023': `fq-horei-12`, 'quiz-J2-024': `fq-horei-12`, 'quiz-J2-025': `fq-horei-12`, 'quiz-J2-026': `fq-horei-12`,
     'quiz-J4-030': `fq-horei-12`, 'quiz-J4-031': `fq-horei-12`, 'quiz-J4-032': `fq-horei-12`, 'quiz-J5-008': `fq-horei-12`,
