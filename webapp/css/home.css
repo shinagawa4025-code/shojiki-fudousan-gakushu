@@ -43,7 +43,7 @@
 .home-stats .stat-num small { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--color-text-muted); }
 .home-stats .stat-label { margin-top: 3px; font-size: var(--fs-2xs); font-weight: var(--fw-bold); letter-spacing: .02em; color: var(--color-text-muted); white-space: nowrap; }
 /* 炎は金色の丸に白く(数字が意味を持つので、炎は飾り)。今日まだ学習していない間は炎を消して灰色に */
-.home-stats .stat-streak .sticker { color: var(--sticker-fg); }
+
 .home-stats .stat-streak.is-off .sticker { --sticker-bg: var(--color-surface-muted); color: var(--color-text-muted); box-shadow: inset 0 0 0 2px var(--color-border-strong); }
 /* 今日の目標のリング(押すと目標の設定へ)。達成したら金色 */
 .home-stats .stat-ring { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; color: var(--color-primary); }
@@ -64,7 +64,7 @@
 .home-greet { display: flex; flex-direction: column; gap: var(--sp-4); }
 .home-greet-row { display: flex; align-items: flex-end; gap: 14px; }
 .home-mascot { width: 84px; height: 84px; margin-bottom: -2px; }
-.home-bubble { position: relative; flex: 1; min-width: 0; margin-bottom: 12px; padding: 12px 16px 14px; border: 2px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 2px 0 var(--color-border); }
+.home-bubble { position: relative; flex: 1; min-width: 0; margin-bottom: 12px; padding: 12px 16px 14px; border: 2px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: none; }
 /* 吹き出しのしっぽ(マスコットの方へ) */
 .home-bubble::before { content: ""; position: absolute; left: -9px; bottom: 16px; width: 16px; height: 16px; border-left: 2px solid var(--color-border); border-bottom: 2px solid var(--color-border); border-bottom-left-radius: 4px; background: var(--color-surface); transform: rotate(45deg); }
 .home-greet.no-mascot .home-bubble::before { display: none; }
@@ -129,13 +129,13 @@
 .menu-step { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; min-height: 60px; border-radius: var(--radius-md); color: var(--color-text); text-decoration: none; }
 .menu-step:focus-visible { outline-offset: 2px; }
 .menu-step.is-next { align-items: flex-start; }
-.path-node { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; margin: 6px; border-radius: 50%; background: var(--color-surface-muted); color: var(--color-text-muted); box-shadow: inset 0 0 0 2px var(--color-border-strong), 0 4px 0 var(--lip-neutral); transition: transform 60ms, box-shadow 60ms; }
+.path-node { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; margin: 6px; border-radius: 50%; background: var(--color-surface-muted); color: var(--color-text-muted); box-shadow: inset 0 0 0 2px var(--color-border-strong); transition: transform 60ms, box-shadow 60ms; }
 .path-node .icon { stroke-width: 2.4; }
-.menu-step.is-done .path-node { background: var(--gold); color: var(--gold-ink); box-shadow: 0 4px 0 var(--gold-lip); }
+.menu-step.is-done .path-node { background: var(--gold); color: var(--gold-ink); box-shadow: none; }
 .menu-step.is-done .path-node .icon { stroke-width: 3; }
-.menu-step.is-next .path-node { width: 60px; height: 60px; margin: 0; background: var(--color-primary-fill); color: var(--color-on-primary); box-shadow: 0 5px 0 var(--lip-primary); }
+.menu-step.is-next .path-node { width: 60px; height: 60px; margin: 0; background: var(--color-primary-fill); color: var(--color-on-primary); box-shadow: none; }
 /* 押すと節が沈む */
-.menu-step:active .path-node { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.menu-step:active .path-node { box-shadow: 0 0 0 transparent; }
 .menu-step-main { flex: 1; min-width: 0; padding: 4px 0; }
 .menu-step-title { display: block; font-family: var(--font-display); font-size: var(--fs-base); font-weight: var(--fw-display); line-height: 1.4; color: var(--color-heading); font-feature-settings: "palt"; overflow-wrap: anywhere; word-break: auto-phrase; }
 .menu-step.is-done .menu-step-title { color: var(--color-text-muted); }
@@ -143,21 +143,21 @@
 .menu-step-meta { flex-shrink: 0; margin-right: var(--sp-2); font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--color-text-muted); white-space: nowrap; }
 .menu-step-tag { color: var(--gold-text); }
 /* いまの手順: 吹き出しのカード(手順の補足と「スタート」) */
-.path-card { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 16px; border: 2px solid var(--color-primary); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 4px 0 var(--color-primary-line); }
+.path-card { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 16px; border: 2px solid var(--color-primary); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: none; }
 .path-card::before { content: ""; position: absolute; top: 20px; left: -9px; width: 14px; height: 14px; border-left: 2px solid var(--color-primary); border-bottom: 2px solid var(--color-primary); border-bottom-left-radius: 3px; background: var(--color-surface); transform: rotate(45deg); }
 .path-card .menu-step-title { font-size: var(--fs-lg); }
 .menu-step-sub { font-size: var(--fs-sm); line-height: var(--lh-snug); color: var(--color-text-muted); overflow-wrap: anywhere; }
 .path-go { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-3); }
 .path-go-time { font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--color-primary); white-space: nowrap; }
-.path-go-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--sp-5); border-radius: var(--radius-btn); background: var(--color-primary-fill); color: var(--color-on-primary); font-family: var(--font-display); font-size: var(--fs-base); font-weight: var(--fw-display); letter-spacing: .1em; box-shadow: 0 4px 0 var(--lip-primary); transition: transform 60ms, box-shadow 60ms; }
-.menu-step.is-next:active .path-node { transform: none; box-shadow: 0 5px 0 var(--lip-primary); }
-.menu-step.is-next:active .path-go-btn { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.path-go-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--sp-5); border-radius: var(--radius-btn); background: var(--color-primary-fill); color: var(--color-on-primary); font-family: var(--font-display); font-size: var(--fs-base); font-weight: var(--fw-display); letter-spacing: .1em; box-shadow: none; transition: transform 60ms, box-shadow 60ms; }
+.menu-step.is-next:active .path-node { transform: none; box-shadow: none; }
+.menu-step.is-next:active .path-go-btn { box-shadow: 0 0 0 transparent; }
 @media (hover: hover) { .menu-step.is-next:hover .path-go-btn { background: var(--color-primary-fill-hover); } }
 /* ゴール(全部終えると金色の大きな節と「今日のメニュー達成!」) */
 .path-goal { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; min-height: 60px; }
 .path-goal .path-node { box-shadow: inset 0 0 0 2px var(--color-border-strong); }
 .path-goal-text { margin: 0; font-family: var(--font-display); font-size: var(--fs-md); font-weight: var(--fw-display); color: var(--color-text-muted); letter-spacing: .04em; }
-.path-goal.is-done .path-node { width: 60px; height: 60px; margin: 0; background: var(--gold); color: var(--gold-ink); box-shadow: 0 5px 0 var(--gold-lip); }
+.path-goal.is-done .path-node { width: 60px; height: 60px; margin: 0; background: var(--gold); color: var(--gold-ink); box-shadow: none; }
 .path-goal.is-done .path-goal-text { font-size: var(--fs-xl); color: var(--gold-text); }
 @media (max-width: 359px) {
   .menu-step, .path-goal { gap: 10px; }
@@ -179,8 +179,8 @@
 
 /* 残り日数の大きなカード(色の面に白い大きな数字)。試験日の当日は金色。試験の後・未登録は白いカード */
 .home-count { position: relative; display: flex; flex-direction: column; gap: var(--sp-1); padding: 18px 20px 20px; border: 1px solid var(--card-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-card); }
-.home-count.is-count { border-color: transparent; background: var(--color-primary-fill); color: var(--color-on-primary); box-shadow: 0 5px 0 var(--lip-primary); }
-.home-count.is-today { border-color: transparent; background: var(--gold); color: var(--gold-ink); box-shadow: 0 5px 0 var(--gold-lip); }
+.home-count.is-count { border-color: transparent; background: var(--color-primary-fill); color: var(--color-on-primary); box-shadow: none; }
+.home-count.is-today { border-color: transparent; background: var(--gold); color: var(--gold-ink); box-shadow: none; }
 .home-count:is(.is-count, .is-today) .hero2-eyebrow { font-size: var(--fs-md); color: inherit; }
 .home-count:is(.is-count, .is-today) .hero2-eyebrow > .icon { color: inherit; }
 .count-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
@@ -210,12 +210,12 @@
 /* 小さいタイル(○× と次の学習 / ○× と計算機): 押せる白いタイル+分野の色のステッカー */
 .hero2-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
 .hero2-quick.is-single { grid-template-columns: minmax(0, 1fr); }
-.quick { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 64px; padding: 10px 12px; border: 2px solid var(--color-border); border-radius: var(--radius-tile); background: var(--color-surface); color: var(--color-text); text-decoration: none; box-shadow: 0 4px 0 var(--lip-neutral); transition: transform 60ms, box-shadow 60ms, border-color var(--dur-1); }
+.quick { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 64px; padding: 10px 12px; border: 2px solid var(--color-border); border-radius: var(--radius-tile); background: var(--color-surface); color: var(--color-text); text-decoration: none; box-shadow: none; transition: transform 60ms, box-shadow 60ms, border-color var(--dur-1); }
 .quick > span:last-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
 .quick b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-size: var(--fs-md); font-weight: var(--fw-display); color: var(--color-heading); font-feature-settings: "palt"; }
 .quick small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-xs); color: var(--color-text-muted); }
 .quick.is-warn .sticker { --sticker-bg: var(--sticker-warn); }
-.quick:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.quick:active { box-shadow: 0 0 0 transparent; }
 @media (hover: hover) { .quick:hover { border-color: var(--color-border-strong); } }
 /* とても狭い画面ではタイルを縦に並べる(文字が1字だけ次の行に落ちたり、省略で読めなくなったりしないように) */
 @media (max-width: 359px) {
@@ -237,9 +237,9 @@
 .hero2-interests > span { min-width: 0; }
 .hero2-interests strong { color: var(--color-text); }
 .hero2-interests .link-btn { display: inline-flex; align-items: center; flex-shrink: 0; min-height: 44px; font-size: var(--fs-sm); }
-.theme-card { display: flex; align-items: center; gap: 14px; padding: 16px; border: 2px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); text-decoration: none; box-shadow: 0 4px 0 var(--lip-neutral); transition: transform 60ms, box-shadow 60ms; }
-.theme-card.is-static { box-shadow: 0 2px 0 var(--color-border); }
-a.theme-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.theme-card { display: flex; align-items: center; gap: 14px; padding: 16px; border: 2px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); text-decoration: none; box-shadow: none; transition: transform 60ms, box-shadow 60ms; }
+.theme-card.is-static { box-shadow: none; }
+a.theme-card:active { box-shadow: 0 0 0 transparent; }
 @media (hover: hover) { a.theme-card:hover { border-color: var(--color-border-strong); } }
 .theme-card > .icon:last-child { flex-shrink: 0; color: var(--color-text-muted); }
 .theme-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -249,9 +249,9 @@ a.theme-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent;
 
 /* 目的から選ぶ(押せるタイル+緑のステッカー) */
 .purpose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
-.purpose-item { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 60px; margin: 0; padding: 10px 12px; border: 2px solid var(--color-border); border-radius: var(--radius-tile); background: var(--color-surface); color: var(--color-text); font: inherit; font-family: var(--font-display); font-size: var(--fs-md); font-weight: var(--fw-display); line-height: 1.35; text-align: left; text-decoration: none; cursor: pointer; box-shadow: 0 4px 0 var(--lip-neutral); transition: transform 60ms, box-shadow 60ms; }
+.purpose-item { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 60px; margin: 0; padding: 10px 12px; border: 2px solid var(--color-border); border-radius: var(--radius-tile); background: var(--color-surface); color: var(--color-text); font: inherit; font-family: var(--font-display); font-size: var(--fs-md); font-weight: var(--fw-display); line-height: 1.35; text-align: left; text-decoration: none; cursor: pointer; box-shadow: none; transition: transform 60ms, box-shadow 60ms; }
 .purpose-item > span:last-child { min-width: 0; text-wrap: balance; }
-.purpose-item:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.purpose-item:active { box-shadow: 0 0 0 transparent; }
 @media (hover: hover) { .purpose-item:hover { border-color: var(--color-border-strong); } }
 .p-ic { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--sticker-bg, var(--cat, var(--sticker-primary))); color: var(--sticker-fg); }
 .p-ic .icon { width: 18px; height: 18px; stroke-width: 2.4; }
@@ -267,8 +267,8 @@ a.theme-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent;
 .purpose-note > span { text-wrap: pretty; }
 
 /* 続きから(大きな押せるカード+学習済みの割合のバー) */
-.continue-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 2px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); text-decoration: none; box-shadow: 0 4px 0 var(--lip-neutral); transition: transform 60ms, box-shadow 60ms; }
-.continue-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.continue-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 2px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); text-decoration: none; box-shadow: none; transition: transform 60ms, box-shadow 60ms; }
+.continue-card:active { box-shadow: 0 0 0 transparent; }
 @media (hover: hover) { .continue-card:hover { border-color: var(--color-border-strong); } }
 .continue-card > .icon:last-child { flex-shrink: 0; color: var(--color-text-muted); }
 .continue-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -293,8 +293,8 @@ a.theme-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent;
 
 /* 今週やること: 分野の色のタイル(枠とふちが分野の色)。数が奇数なら最初のタイルを横いっぱいに */
 .plan-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
-.plan-tile { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; min-width: 0; padding: 14px; border: 2px solid var(--cat, var(--color-border)); border-radius: var(--radius-tile); background: var(--color-surface); color: var(--color-text); text-decoration: none; box-shadow: 0 4px 0 var(--cat, var(--lip-neutral)); transition: transform 60ms, box-shadow 60ms; }
-.plan-tile:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.plan-tile { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; min-width: 0; padding: 14px; border: 2px solid var(--cat, var(--color-border)); border-radius: var(--radius-tile); background: var(--color-surface); color: var(--color-text); text-decoration: none; box-shadow: none; transition: transform 60ms, box-shadow 60ms; }
+.plan-tile:active { box-shadow: 0 0 0 transparent; }
 .plan-tile .sticker { margin-bottom: 2px; }
 .plan-tile-title { font-family: var(--font-display); font-size: var(--fs-md); font-weight: var(--fw-display); line-height: 1.4; color: var(--color-heading); overflow-wrap: anywhere; word-break: auto-phrase; font-feature-settings: "palt"; }
 .plan-tile-meta { font-size: var(--fs-xs); font-weight: 700; line-height: 1.45; color: var(--color-text-muted); }
@@ -313,7 +313,7 @@ a.theme-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent;
 .week-day { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: var(--fs-2xs); font-weight: 700; color: var(--color-text-muted); }
 .week-dot { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-surface-muted); color: transparent; }
 .week-dot .icon { stroke-width: 3; }
-.week-dot.done { background: var(--gold); color: var(--gold-ink); box-shadow: 0 3px 0 var(--gold-lip); }
+.week-dot.done { background: var(--gold); color: var(--gold-ink); box-shadow: none; }
 .week-dot.today:not(.done) { background: var(--color-surface); color: var(--gold-icon); box-shadow: inset 0 0 0 2px var(--gold); }
 .week-dot.future { background: transparent; box-shadow: inset 0 0 0 2px var(--color-border); }
 /* ダーク: 学習しなかった日の丸がカードの面に溶けないよう一段明るく */
@@ -342,7 +342,7 @@ a.theme-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent;
 .home-mastery-card .progress-bar { height: 12px; }
 .home-mastery-card .mini-bar-head > span { font-weight: 700; color: var(--color-heading); }
 /* いま伸ばしたい分野の札 */
-.mini-bar-head .mini-bar-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: var(--gold-soft); color: var(--gold-text); font-size: var(--fs-2xs); font-weight: 800; line-height: 1.6; vertical-align: 1px; }
+.mini-bar-head .mini-bar-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: var(--gold-soft); color: var(--gold-text); font-size: var(--fs-2xs); font-weight: 700; line-height: 1.6; vertical-align: 1px; }
 
 /* 模擬試験 */
 .home-exam { display: flex; flex-direction: column; gap: var(--sp-3); }
@@ -356,7 +356,7 @@ a.theme-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent;
 .home-exam .home-card-note { margin: 0; }
 
 /* お知らせ(新しくなりました・ホーム画面に追加・バックアップ): 小さく。くわしい文は開閉の中 */
-.home-news { padding: 10px 8px 10px 14px; border: 2px solid var(--color-primary-line); box-shadow: 0 2px 0 var(--color-primary-line); }
+.home-news { padding: 10px 8px 10px 14px; border: 2px solid var(--color-primary-line); box-shadow: none; }
 .home-news-head { display: flex; align-items: center; gap: 10px; }
 .home-news-head .card-title { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-base); }
 .home-news-list { display: grid; gap: 4px; margin: var(--sp-1) 0 0; padding-left: 1.2em; font-size: var(--fs-md); line-height: var(--lh-snug); color: var(--color-text); }
@@ -373,7 +373,7 @@ a.theme-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent;
 .home-note-more > span { display: block; margin-top: var(--sp-1); }
 .home-note-actions { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .home-note [data-role="dismiss"] { position: absolute; top: 4px; right: 4px; }
-.home-install { border-color: var(--color-primary-line); background: var(--color-surface); box-shadow: 0 2px 0 var(--color-primary-line); }
+.home-install { border-color: var(--color-primary-line); background: var(--color-surface); box-shadow: none; }
 .home-install-steps { margin-top: var(--sp-1); font-weight: 600; color: var(--color-heading); }
 .home-install-sub { font-size: var(--fs-xs); color: var(--color-text-muted); }
 
@@ -403,8 +403,8 @@ a.theme-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent;
 .hero-predict.is-pending { background: var(--color-surface-muted); }
 .hero-predict.is-pending strong { margin: 0 1px; color: var(--color-heading); }
 @media (hover: hover) { .hero-predict:hover { box-shadow: inset 0 0 0 100px var(--color-press); } }
-.home-count.is-count .hero-predict { margin-top: var(--sp-4); background: var(--color-surface); box-shadow: 0 3px 0 var(--lip-primary); }
-.home-count.is-count .hero-predict:active { transform: translateY(3px); box-shadow: 0 0 0 transparent; }
+.home-count.is-count .hero-predict { margin-top: var(--sp-4); background: var(--color-surface); box-shadow: none; }
+.home-count.is-count .hero-predict:active { box-shadow: 0 0 0 transparent; }
 /* 緑のカードの上ではフォーカスの枠(緑)が見えないので、塗りの上の文字の色にする(ライトは白・ダークは濃い色) */
 .home-count.is-count :focus-visible { outline-color: var(--color-on-primary); }
 
@@ -447,3 +447,9 @@ a.theme-card:active { transform: translateY(4px); box-shadow: 0 0 0 transparent;
 .home-kakomon-title { display: flex; align-items: center; gap: 8px; margin: 0; }
 .home-kakomon .view-desc { margin: 0; }
 .home-kakomon-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+
+/* v16(v4 の見た目): あいさつは吹き出しにせず、見出しの行として置く(マスコットは出さない) */
+.home-greet .home-bubble { margin: 0; padding: 0; border: 0; background: transparent; }
+.home-greet .home-bubble::before { display: none; }
+.home-greet .home-hello { color: var(--color-text-muted); letter-spacing: .02em; }
+.home-greet .home-say { font-size: var(--fs-lg); letter-spacing: 0; }

@@ -138,12 +138,12 @@ body.has-storage-banner.exam-active .toast:not(.toast-top) { bottom: calc(var(--
   border-radius: var(--radius-tile);
   background: var(--color-surface);
   /* 押せる札なので下にふち(選択中は緑のふち) */
-  box-shadow: 0 4px 0 var(--lip-neutral, var(--color-border));
+  box-shadow: none;
   cursor: pointer;
   line-height: var(--lh-snug);
   transition: border-color var(--dur-1), background var(--dur-1), transform 60ms, box-shadow 60ms;
 }
-.profile-option:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.profile-option:active { box-shadow: 0 0 0 transparent; }
 .profile-option input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 /* 目的のアイコン: 丸いステッカー(緑の面+白いアイコン) */
 .profile-option-icon { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: var(--sticker-primary, var(--color-primary-fill)); color: var(--sticker-fg, #fff); }
@@ -153,7 +153,7 @@ body.has-storage-banner.exam-active .toast:not(.toast-top) { bottom: calc(var(--
 .profile-option-desc { font-size: var(--fs-xs); color: var(--color-text-muted); }
 .profile-option-check { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--color-border-control); display: grid; place-items: center; color: transparent; }
 .profile-option-check .icon { width: 14px; height: 14px; stroke-width: 3; }
-.profile-option:has(input:checked) { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: 0 4px 0 var(--color-primary); }
+.profile-option:has(input:checked) { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: none; }
 .profile-option:has(input:checked) .profile-option-check { border-color: var(--color-primary-fill); background: var(--color-primary-fill); color: var(--color-on-primary, #fff); }
 .profile-option:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 @media (hover: hover) { .profile-option:hover { border-color: var(--color-border-strong); } }
@@ -171,8 +171,8 @@ body.has-storage-banner.exam-active .toast:not(.toast-top) { bottom: calc(var(--
 
 /* 設定: 目標の試験(白い札の行。ホームに表示中の試験は緑の枠と淡い緑。札は名前の下の1行に) */
 .settings-view .target-list { gap: var(--sp-3); margin: 0 0 var(--sp-4); }
-.settings-view .target-row { gap: var(--sp-1); padding: var(--sp-2) var(--sp-1) var(--sp-2) var(--sp-1); border: 2px solid var(--color-border); border-radius: var(--radius-tile); background: var(--color-surface); box-shadow: 0 3px 0 var(--color-border); }
-.settings-view .target-row.is-home { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: 0 3px 0 var(--color-primary-line); }
+.settings-view .target-row { gap: var(--sp-1); padding: var(--sp-2) var(--sp-1) var(--sp-2) var(--sp-1); border: 2px solid var(--color-border); border-radius: var(--radius-tile); background: var(--color-surface); box-shadow: none; }
+.settings-view .target-row.is-home { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: none; }
 .settings-view .target-row-name { display: block; font-family: var(--font-display); font-size: var(--fs-base); font-weight: var(--fw-display); line-height: 1.4; word-break: auto-phrase; }
 .target-row-tags { grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 4px 0 2px; }
 .settings-view .target-row-date { font-size: var(--fs-sm); font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }

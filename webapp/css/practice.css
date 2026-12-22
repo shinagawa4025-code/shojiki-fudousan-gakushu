@@ -174,7 +174,7 @@
   background: var(--color-primary-fill);
   color: var(--color-on-primary);
   font-size: var(--fs-2xs);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 16px;
   text-align: center;
 }
@@ -335,7 +335,7 @@
   background: var(--color-surface);
   color: var(--color-text-muted);
   font-size: var(--fs-base);
-  box-shadow: 0 2px 0 var(--lip-neutral);
+  box-shadow: none;
 }
 @media (hover: hover) {
   .quiz-card .choice-btn:not(:disabled):hover { background: var(--color-primary-soft); border-color: var(--color-primary); }
@@ -413,7 +413,7 @@
   border: 2px solid var(--color-border);
   border-radius: 16px;
   background: var(--color-surface);
-  box-shadow: 0 2px 0 var(--color-border);
+  box-shadow: none;
 }
 .quiz-card .stmt-label {
   width: 30px;
@@ -650,10 +650,10 @@ body.has-storage-banner:has(.ox-view.has-fb) .toast:not(.toast-top) { bottom: ca
   text-align: left;
   cursor: pointer;
   /* 押せる物なので下に小さなふち(上のバーの道具と同じ 3px)。押すと沈む */
-  box-shadow: 0 3px 0 var(--lip-neutral);
+  box-shadow: none;
   transition: border-color var(--dur-1), box-shadow 60ms, transform 60ms;
 }
-.auto-cond-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--lip-neutral); }
+.auto-cond-btn:active { box-shadow: 0 0 0 var(--lip-neutral); }
 @media (hover: hover) { .auto-cond-btn:hover { border-color: var(--color-primary); } }
 .auto-cond-key { flex-shrink: 0; font-size: var(--fs-xs); font-weight: 700; color: var(--color-text-muted); }
 .auto-cond-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--color-text); }

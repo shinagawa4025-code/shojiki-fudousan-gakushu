@@ -45,7 +45,7 @@ B.test('メニュー → 受験中(正誤・紙吹雪なし)→ 見直し・問�
       sizes: Array.from(document.querySelectorAll('.exam-q-card .exam-choice, .exam-pager .btn, .exam-topbar .btn')).filter((x) => x.offsetParent).map((x) => Math.round(Math.min(x.getBoundingClientRect().height, x.getBoundingClientRect().width))),
       lip: getComputedStyle(document.querySelector('.exam-choice.is-selected')).boxShadow,
     }));
-    t.ok(r.sel === 1 && r.fb === 0 && r.confetti === 0 && r.sizes.every((x) => x >= 44) && /px/.test(r.lip), `${device}: 選んでも正誤・紙吹雪は出ない・押せる大きさ44px以上`, r);
+    t.ok(r.sel === 1 && r.fb === 0 && r.confetti === 0 && r.sizes.every((x) => x >= 44) && !/0px ([3-9]|[1-9]\d)px 0px/.test(r.lip), `${device}: 選んでも正誤・紙吹雪は出ない・押せる大きさ44px以上・ふちなし`, r);
     t.ok(!(await p.overflow()), `${device}: 受験中ははみ出さない`);
     await p.evaluate(() => document.querySelector('[data-role="flag"]').click());
     r = await p.evaluate(() => { const f = document.querySelector('[data-role="flag"]'); return { on: f.classList.contains('is-on'), pressed: f.getAttribute('aria-pressed') }; });

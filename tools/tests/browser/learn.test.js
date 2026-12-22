@@ -9,7 +9,8 @@ const S = require('../fixtures/seeds.js');
 // (公開版は CSP で eval が使えないので、関数は DevTools の評価で定義する。読み込み直すと消えるので使う前に呼ぶ)
 const TOKEN = (name) => { const d = document.createElement('div'); d.style.color = `var(${name})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
 // 立体的なボタンの「ふち」(ぼかしなしで下へ 3px 以上ずらした影。厚さはデザインで変わりうるので数は決めない)
-const LIP = (shadow) => /(^|,\s*)(rgba?\([^)]*\)\s+)?0px\s+([3-9]|[1-9]\d)px\s+0px/.test(String(shadow));
+// v16(見た目 v4): 押せる物の下の「ふち」(ぼかさない下向きの厚み 3px 以上)はなくした。ふちが付いていないことを確かめる
+const NOLIP = (shadow) => !/(^|,\s*)(rgba?\([^)]*\)\s+)?0px\s+([3-9]|[1-9]\d)px\s+0px/.test(String(shadow));
 const defineToken = (p) => p.evaluate(`window.__token = ${TOKEN.toString()}; true`);
 
 B.test('今日の復習: Space でめくる・1〜4 で評価・U で元に戻す・もう一度は後ろへ・完了の画面と紙吹雪(PC)', async (t) => {
@@ -34,7 +35,7 @@ B.test('今日の復習: Space でめくる・1〜4 で評価・U で元に戻�
   t.ok(s.expanded.every((x) => x === 'true'), 'めくると aria-expanded=true', s.expanded);
   await p.settle();
   const looks = await p.evaluate(() => Array.from(document.querySelectorAll('.review-grade-row [data-grade]')).map((x) => { const cs = getComputedStyle(x); return { bg: cs.backgroundColor, shadow: cs.boxShadow, h: x.getBoundingClientRect().height }; }));
-  t.ok(new Set(looks.map((x) => x.bg)).size === 4 && looks.every((x) => LIP(x.shadow) && x.h >= 44), '評価ボタンは4色・ふちつき・44px以上', looks);
+  t.ok(new Set(looks.map((x) => x.bg)).size === 4 && looks.every((x) => NOLIP(x.shadow) && x.h >= 44), '評価ボタンは4色・ふちなし(平ら)・44px以上', looks);
   const tts = await p.evaluate(() => {
     const btn = document.querySelector('.review-view .flip-card-back [data-role="tts-btn"]');
     if (!window.TTS || !TTS.supported) return { supported: false };
@@ -103,7 +104,7 @@ B.test('トピック一覧(区分・分野の色・ⓘ)とトピック詳細(学
   await p.waitFor(() => !document.querySelector('.sheet'));
   await p.settle();
   const sel = await p.evaluate(() => { const x = document.querySelector('[data-track][aria-pressed="true"]'); return { shadow: getComputedStyle(x).boxShadow, h: x.getBoundingClientRect().height }; });
-  t.ok(LIP(sel.shadow) && sel.h >= 44, '選んだ区分は塗り+ふち・44px以上', sel);
+  t.ok(NOLIP(sel.shadow) && sel.h >= 44, '選んだ区分は平らな面・44px以上', sel);
   t.ok(!(await p.overflow()), 'トピック一覧ははみ出さない');
   // トピック詳細
   await p.go('topics/topicK');
@@ -125,7 +126,7 @@ B.test('トピック一覧(区分・分野の色・ⓘ)とトピック詳細(学
   });
   t.ok(info.learned === 6 && info.nodeBg === info.gold, '学習済みの印は金色(6つ)', info);
   t.ok(info.hitW >= 44 && info.hitH >= 44, '印の押せる範囲は44px以上', info);
-  t.ok(info.practice[0] && info.practice[0][0] === '#quiz/topicK' && info.practice[0][1] >= 56 && LIP(info.practice[0][2]), '問題への入口はふちのある大きなボタン', info.practice);
+  t.ok(info.practice[0] && info.practice[0][0] === '#quiz/topicK' && info.practice[0][1] >= 56 && NOLIP(info.practice[0][2]), '問題への入口は大きな平らなボタン', info.practice);
   t.ok(/cat-gyoho/.test(info.heroCat), '見出しは分野の色', info.heroCat);
   const total = Number((info.count.match(/\/(\d+)/) || [])[1]);
   const id = await p.evaluate(() => { const li = Array.from(document.querySelectorAll('.basics-item')).find((x) => !x.classList.contains('is-learned') && x.offsetParent); return li.dataset.id; });
@@ -196,7 +197,7 @@ B.test('用語集(件数の文・記憶済みの星・めくる)とブックマ�
   });
   t.ok(flip.flipped && !flip.backInert && flip.frontInert && flip.saved, 'タップでめくる(見えない面は inert・履歴に保存)', flip);
   const band = await p.evaluate(() => { const f = document.querySelector('.glossary-view .flip-card:not(.flipped) .flip-card-front'); const cs = getComputedStyle(f, '::before'); const c = getComputedStyle(f); return { h: cs.height, shadow: c.boxShadow, border: c.borderTopWidth }; });
-  t.ok(parseFloat(band.h) >= 4 && LIP(band.shadow) && parseFloat(band.border) >= 1, 'カードの帯・枠・ふち', band);
+  t.ok(parseFloat(band.h) >= 4 && NOLIP(band.shadow) && parseFloat(band.border) >= 1, 'カードの帯・枠(ふちなし)', band);
   t.ok(!(await p.overflow()), '用語集ははみ出さない');
   // ブックマーク
   const b = await t.open('bookmarks', { seedFn: S.learn });

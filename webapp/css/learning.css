@@ -45,9 +45,9 @@
 .seg-bold .segmented-item[aria-pressed="true"] {
   background: var(--color-primary-fill);
   color: var(--color-on-primary);
-  box-shadow: 0 4px 0 var(--lip-primary);
+  box-shadow: none;
 }
-.seg-bold .segmented-item[aria-pressed="true"]:active { transform: translateY(4px); box-shadow: 0 0 0 var(--lip-primary); }
+.seg-bold .segmented-item[aria-pressed="true"]:active { box-shadow: 0 0 0 var(--lip-primary); }
 /* 選んだ項目の件数は塗りの上なので文字と同じ色(薄くしない) */
 .seg-bold .segmented-item[aria-pressed="true"] :is(.segmented-count, .bm-count) { color: inherit; background: none; opacity: 1; }
 @media (hover: hover) { .seg-bold .segmented-item:not([aria-pressed="true"]):hover { color: var(--color-text); background: var(--color-surface); } }
@@ -65,7 +65,7 @@
 .topics-view .topic-group-meta { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-sm); color: var(--color-text-muted); }
 .topics-view .topic-grid { gap: var(--sp-3); }
 /* トピックのカード: 押せるカード(下のふちで沈む)+分野の色のステッカーと進捗バー */
-.topic-card { gap: var(--sp-3); padding: var(--sp-4); border-width: 2px; box-shadow: 0 var(--lip-h) 0 var(--lip-neutral); }
+.topic-card { gap: var(--sp-3); padding: var(--sp-4); border-width: 2px; box-shadow: none; }
 .topic-card:active { box-shadow: 0 0 0 var(--lip-neutral); }
 .topic-card-head { align-items: flex-start; gap: 14px; }
 .topic-card .topic-icon { width: 48px; height: 48px; }
@@ -98,7 +98,7 @@
 .topic-hero-main { min-width: 0; }
 .topic-hero-eyebrow { margin: 0 0 2px; font-size: var(--fs-sm); font-weight: 700; color: var(--color-text-muted); }
 /* 分野の色は文字には使わない(青・橙などは背景との差が 4.5:1 に届かない色がある) */
-.topic-hero-eyebrow b { color: var(--color-heading); font-weight: 800; }
+.topic-hero-eyebrow b { color: var(--color-heading); font-weight: 700; }
 .topic-detail-view .topic-hero h2 { margin: 0; }
 .topic-hero-progress { display: flex; align-items: center; gap: var(--sp-3); margin: 0 0 var(--sp-3); }
 .topic-hero-progress .progress-bar { height: 16px; }
@@ -189,13 +189,13 @@
   background: var(--color-surface);
   border: 2px solid var(--color-border);
   border-radius: var(--radius-btn);
-  box-shadow: 0 var(--lip-h) 0 var(--lip-neutral);
+  box-shadow: none;
   font-feature-settings: "palt";
   transition: transform 60ms, box-shadow 60ms;
   -webkit-user-select: none;
   user-select: none;
 }
-.basics-section-head:active { transform: translateY(var(--lip-h)); box-shadow: 0 0 0 var(--lip-neutral); }
+.basics-section-head:active { box-shadow: 0 0 0 var(--lip-neutral); }
 @media (hover: hover) { .basics-section-head:hover { border-color: var(--color-border-strong); } }
 .basics-section-head .chevron { display: inline-grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; color: var(--color-text-muted); transform: rotate(-90deg); transition: transform var(--dur-2) var(--ease-std); }
 .basics-section > details[open] > .basics-section-head .chevron { transform: none; }
@@ -203,7 +203,7 @@
 .basics-section-count { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); font-weight: var(--fw-display); color: var(--color-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* 小見出しの項目をすべて学習した: 金色の丸にチェック */
 .basics-section-count.is-done { color: var(--gold-text); }
-.basics-section-count.is-done .icon { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--gold); color: var(--gold-ink); stroke-width: 3; box-shadow: 0 2px 0 var(--gold-lip); }
+.basics-section-count.is-done .icon { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--gold); color: var(--gold-ink); stroke-width: 3; box-shadow: none; }
 .basics-section > details > .basics-checklist { margin: var(--sp-3) 0 var(--sp-2); }
 .basics-section-head:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
@@ -242,7 +242,7 @@
   transition: background var(--dur-1), border-color var(--dur-1);
 }
 .basics-node .icon { width: 18px; height: 18px; stroke-width: 3.2; }
-.basics-check:checked + .basics-node { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); box-shadow: 0 3px 0 var(--gold-lip); }
+.basics-check:checked + .basics-node { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); box-shadow: none; }
 .basics-check:focus-visible + .basics-node { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 @media (hover: hover) { .basics-check:not(:checked):hover + .basics-node { border-color: var(--color-primary); } }
 /* 学習済みにした瞬間だけ「ぽん」(動きを減らす設定では style.css の指定で止まる) */
@@ -354,7 +354,7 @@
 .calc-link-label { font-size: var(--fs-xs); color: var(--color-text-muted); }
 
 /* ---------- 用語フリップカード(ゲームのカードのように: 2px の枠・下のふち・上に分野の色の帯) ---------- */
-.flip-card-front, .flip-card-back { border: 2px solid var(--color-border); border-radius: var(--radius-card); box-shadow: 0 var(--lip-h) 0 var(--lip-neutral); }
+.flip-card-front, .flip-card-back { border: 2px solid var(--color-border); border-radius: var(--radius-card); box-shadow: none; }
 .flip-card-front { overflow: hidden; padding-top: calc(var(--sp-4) + 4px); }
 .flip-card-front::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--cat, var(--color-primary-fill)); }
 .flip-card-back { border-top: 6px solid var(--cat, var(--color-primary-fill)); }
@@ -362,7 +362,7 @@
 .flip-card-front .flip-toggle { align-self: center; }
 /* 図解のある用語の印(札にせずアイコンだけ) */
 .flip-fig { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--color-text-muted); }
-@media (hover: hover) { .flip-card:hover .flip-card-front { box-shadow: 0 var(--lip-h) 0 var(--lip-neutral); border-color: var(--color-border-strong); } }
+@media (hover: hover) { .flip-card:hover .flip-card-front { box-shadow: none; border-color: var(--color-border-strong); } }
 /* 記憶済みの星は金色(白い面の上で 3:1 以上の濃さ)。押したときは「ぽん」 */
 .known-toggle.is-known { color: var(--gold-icon); }
 .known-toggle.is-known .icon { stroke: var(--gold-icon); }
@@ -388,7 +388,7 @@
 :is(.glossary-view, .topic-detail-view, .bookmarks-view) .flip-card:not(.is-turning):not(.flipped) .flip-card-back,
 :is(.glossary-view, .topic-detail-view, .bookmarks-view) .flip-card:not(.is-turning).flipped .flip-card-front { visibility: hidden; }
 /* 一覧のカード(表)は押すと沈む(中のボタン・リンクを押したときは沈まない)。平面のときだけ。transform: none より後で、より詳しい指定にする */
-:is(.glossary-view, .topic-detail-view, .bookmarks-view) .flip-card:not(.is-turning):not(.flipped) .flip-card-inner > .flip-card-front:active:not(:has(button:active, a:active)) { transform: translateY(var(--lip-h)); box-shadow: 0 0 0 var(--lip-neutral); }
+:is(.glossary-view, .topic-detail-view, .bookmarks-view) .flip-card:not(.is-turning):not(.flipped) .flip-card-inner > .flip-card-front:active:not(:has(button:active, a:active)) { box-shadow: 0 0 0 var(--lip-neutral); }
 
 /* ---------- 用語集 ---------- */
 .glossary-view .card-grid > .glossary-empty { grid-column: 1 / -1; }
@@ -441,7 +441,7 @@
 .fig-group-head .sticker .icon { width: 18px; height: 18px; }
 .fig-group-count { flex-shrink: 0; font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 700; color: var(--color-text-muted); }
 /* 一覧のタイル: 押せるタイル(下のふちで沈む)。図の下に題名、関連する用語は1行の小さな文字で */
-.figures-view .fig-card { border-width: 2px; box-shadow: 0 var(--lip-h) 0 var(--lip-neutral); }
+.figures-view .fig-card { border-width: 2px; box-shadow: none; }
 .figures-view .fig-card:active { box-shadow: 0 0 0 var(--lip-neutral); }
 .figures-view .fig-preview { contain: strict; border-bottom: 2px solid var(--color-border); }
 .figures-view .fig-card-body { gap: 4px; padding: var(--sp-3) var(--sp-4) var(--sp-4); }
@@ -449,9 +449,9 @@
 .fig-card-terms-text { margin: 0; font-size: var(--fs-xs); color: var(--color-text-muted); line-height: var(--lh-snug); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .fig-detail .fig-report { justify-content: flex-end; margin-top: var(--sp-2); }
 /* 図解の詳細: 前後の図へ(押せる札。下のふちで沈む) */
-.figures-view .fig-pager-link { border: 2px solid var(--color-border); border-radius: var(--radius-btn); box-shadow: 0 var(--lip-h) 0 var(--lip-neutral); transition: transform 60ms, box-shadow 60ms, border-color var(--dur-1); }
-.figures-view .fig-pager-link:active { transform: translateY(var(--lip-h)); box-shadow: 0 0 0 var(--lip-neutral); }
-@media (hover: hover) { .figures-view .fig-pager-link:hover { border-color: var(--color-border-strong); box-shadow: 0 var(--lip-h) 0 var(--lip-neutral); } }
+.figures-view .fig-pager-link { border: 2px solid var(--color-border); border-radius: var(--radius-btn); box-shadow: none; transition: transform 60ms, box-shadow 60ms, border-color var(--dur-1); }
+.figures-view .fig-pager-link:active { box-shadow: 0 0 0 var(--lip-neutral); }
+@media (hover: hover) { .figures-view .fig-pager-link:hover { border-color: var(--color-border-strong); box-shadow: none; } }
 .figures-view .fig-pager-link .icon { flex-shrink: 0; stroke-width: 2.4; }
 /* 「この図の説明」の見出しのアイコンは、ほかのカードの見出しと同じ丸いステッカーの形(「試験のポイント」の小さなステッカーと同じ描き方) */
 .fig-detail .fig-desc-card .card-title { gap: 10px; }
@@ -517,13 +517,13 @@
 .rv-done-hero { display: flex; justify-content: center; margin: 0 0 var(--sp-2); }
 .rv-done-mascot { width: 112px; height: 112px; }
 .review-view .rv-done-title { font-family: var(--font-display); font-weight: var(--fw-display); font-size: var(--fs-2xl); color: var(--color-heading); }
-.review-view .rv-done-stat { gap: 4px; padding: var(--sp-3) var(--sp-1) var(--sp-3); border: 2px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 2px 0 var(--color-border); }
+.review-view .rv-done-stat { gap: 4px; padding: var(--sp-3) var(--sp-1) var(--sp-3); border: 2px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: none; }
 .review-view .rv-done-stat strong { font-family: var(--font-display); font-size: 2rem; font-weight: var(--fw-display); line-height: 1.1; color: var(--color-primary); letter-spacing: 0; white-space: nowrap; }
 @media (max-width: 359px) { .review-view .rv-done-stat strong { font-size: 1.75rem; } }
 .review-view .rv-done-stat strong small { font-size: var(--fs-md); }
 .review-view .rv-done-stat span:not(.sticker) { font-weight: 600; }
 /* 連続日数はごほうびの金色(炎のステッカー) */
-.review-view .rv-done-stat.is-warm { border-color: var(--gold); box-shadow: 0 2px 0 var(--gold-lip); }
+.review-view .rv-done-stat.is-warm { border-color: var(--gold); box-shadow: none; }
 .review-view .rv-done-stat.is-warm strong { color: var(--gold-text); }
 .rv-done-stat-head { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .rv-done-stat-head .sticker { width: 26px; height: 26px; }
@@ -536,7 +536,7 @@
 .bookmarks-view .bm-filter .segmented-item { min-height: 44px; gap: 6px; }
 .bookmarks-view .bm-count { display: inline-grid; place-items: center; min-width: 0; font-family: var(--font-display); font-size: var(--fs-sm); font-weight: var(--fw-display); }
 .bookmarks-view .bm-section-head h3 { display: flex; align-items: center; gap: var(--sp-2); }
-.bookmarks-view .bm-section-head .sticker .icon { color: var(--sticker-fg); width: 18px; height: 18px; }
+.bookmarks-view .bm-section-head .sticker .icon { color: inherit; width: 18px; height: 18px; }
 .bm-sec-count { font-family: var(--font-display); font-size: var(--fs-base); font-weight: var(--fw-display); color: var(--color-text-muted); }
 
 /* ---------- 作品で学ぶ ---------- */

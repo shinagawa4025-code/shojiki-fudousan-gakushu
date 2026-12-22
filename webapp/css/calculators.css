@@ -169,7 +169,7 @@
 .calc-stat:not(.is-primary) .stat-label { font-weight: 600; }
 .calc-stat-sub { font-size: var(--fs-xs); color: var(--color-text-muted); }
 /* 主要な結果: 緑の塗りに白い大きな数字(ホームの残り日数のカードと同じ形。ダークは明るい緑に濃い文字) */
-.calc-stat.is-primary { padding: var(--sp-4) var(--sp-5) 18px; background: var(--color-primary-fill); color: var(--color-on-primary); box-shadow: 0 var(--lip-h) 0 var(--lip-primary); margin-bottom: var(--lip-h); }
+.calc-stat.is-primary { padding: var(--sp-4) var(--sp-5) 18px; background: var(--color-primary-fill); color: var(--color-on-primary); box-shadow: none; margin-bottom: var(--lip-h); }
 .calc-stat.is-primary .stat-label { font-family: var(--font-display); font-size: var(--fs-md); font-weight: var(--fw-display); color: inherit; }
 .calc-stat.is-primary .stat-value { margin-top: 2px; font-size: 2.5rem; line-height: 1.05; letter-spacing: 0; color: inherit; }
 .calc-stat.is-primary .stat-value small { margin-left: 4px; font-size: var(--fs-lg); font-weight: var(--fw-display); color: inherit; }

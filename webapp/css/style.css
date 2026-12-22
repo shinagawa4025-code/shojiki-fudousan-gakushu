@@ -1,5 +1,8 @@
 /* =========================================================
-   ふどまな デザインシステム(トークン v3「ゲーム感のある学習アプリ・深い緑」)
+   ふどまな デザインシステム(トークン v4「落ち着いた学習ツール・深い緑」。v16 で v3 のゲーム風の見た目をやめた)
+   v4: 文字はすべて端末のゴシック(見出しも丸文字にしない)。押せる物の下の「ふち」と押したときの沈み、置いた面の下の厚みはなくした
+       (トークン名 --lip-* / --shadow-* は互換のため残し、厚みは 0)。角丸は小さめ(ボタン 8px・カード 12px)。
+       ステッカーは淡い色の面+色のアイコン、マスコットと紙吹雪は表示しない(要素は残す)。以下の v3 の説明は配色と分野の色について有効
    1. トークン(ライト/ダーク) 2. ベース 3. レイアウト(ヘッダー・ナビ)
    4. 部品 5. 画面別 6. アニメーション 7. デスクトップ 8. 起動画面・注記・リスト・iPad・横向き 9. このアプリについて・作品で学ぶ
    10. ステッカー・紙吹雪・マスコット(v3)
@@ -20,7 +23,7 @@
 @font-face {
   font-family: "Fudomana Rounded";
   src: url("../fonts/fudomana-rounded-800-base.woff2") format("woff2");
-  font-weight: 800;
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0-33FF, U+4DC0-4DFF, U+A000-F8FF, U+FB00-FFFF;
@@ -28,7 +31,7 @@
 @font-face {
   font-family: "Fudomana Rounded";
   src: url("../fonts/fudomana-rounded-800-kanji.woff2") format("woff2");
-  font-weight: 800;
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
   unicode-range: U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+20000-3FFFF;
@@ -38,7 +41,7 @@
 @font-face {
   font-family: "Fudomana Rounded";
   src: url("../fonts/fudomana-rounded-800-kanji-core.woff2") format("woff2");
-  font-weight: 800;
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
   unicode-range: U+4E00, U+4E09-4E0B, U+4E0D-4E0E, U+4E26, U+4E2D, U+4E86, U+4E88-4E89, U+4E8B-4E8C, U+4EA4, U+4EBA, U+4ECA-4ECB, U+4ED5-4ED6, U+4ED8, U+4EE3-4EE5, U+4EEE, U+4EF6, U+4EFB, U+4F1A, U+4F38, U+4F3C, U+4F4F, U+4F53, U+4F55, U+4F5C, U+4F7F, U+4F8B, U+4F9B, U+4FA1, U+4FC2-4FC3, U+4FDD, U+4FE1, U+500B, U+5012, U+501F, U+5024, U+5074, U+50B5, U+50BE, U+50CF, U+512A, U+5143, U+5148, U+514D, U+5165, U+5168, U+516C, U+5171, U+5177-5178, U+5185, U+518D, U+51E6, U+51FA, U+5206-5207, U+5217, U+521D, U+5224-5225, U+5229, U+5236, U+524D, U+5272, U+529B, U+52A0, U+52B9, U+52C9, U+52D5, U+52D9, U+533A, U+5341, U+5352, U+5354, U+5358, U+5370, U+5374, U+53BB, U+53CA, U+53CD-53CE, U+53D6-53D7, U+53E4-53E5, U+53EF, U+53F7, U+5408, U+540C-540D, U+5411, U+542B, U+544A, U+5473, U+548C, U+54C1, U+5546, U+554F, U+55B6, U+56DB, U+56DE, U+56F2-56F3, U+56FA, U+56FD, U+571F, U+5728, U+5730, U+57CB, U+57F7, U+57FA, U+5831, U+5883, U+5897, U+58EB, U+58F2, U+5909, U+5916, U+591A, U+591C, U+5927, U+5931, U+5951, U+59CB, U+5A92, U+5B50, U+5B57-5B58, U+5B66, U+5B85, U+5B89, U+5B8C, U+5B9A, U+5B9F, U+5BB6, U+5BB9, U+5BE9, U+5BFE, U+5C0F, U+5C11, U+5C4A-5C4B, U+5C65, U+5DF1, U+5E02, U+5E2F, U+5E33, U+5E74, U+5E81, U+5E83, U+5EA6, U+5EC3, U+5EFA, U+5F0F, U+5F15, U+5F31, U+5F35, U+5F37, U+5F53, U+5F62, U+5F79, U+5F85, U+5F8B-5F8C, U+5F97, U+5FA9, U+5FC3, U+5FC5, U+5FD8, U+5FDC, U+601D, U+6027, U+60C5, U+60F3, U+610F, U+614B, U+61B6, U+6210, U+6226, U+623B, U+6240, U+624B, U+629E, U+62B5, U+62BC, U+62C5, U+62E0, U+6301, U+6311, U+6357, U+63A2, U+63A7-63A8, U+63AA, U+63D0, U+63F4, U+64CD, U+64EC, U+652F, U+6539, U+653E, U+6557, U+6570, U+6574, U+6587, U+6599, U+65AD, U+65B0, U+65B9, U+65BD, U+65E5, U+660E, U+6613, U+6620, U+6642, U+666E-666F, U+6697, U+66AE, U+66F4, U+66F8, U+66FF-6700, U+6708-6709, U+671F, U+6728, U+672A-672C, U+6761, U+6765, U+6790, U+679A, U+679C, U+67FB, U+6839, U+683C, U+691C, U+696D, U+6982, U+69CB, U+6A19, U+6A21, U+6A29, U+6A5F, U+6B21, U+6B3A, U+6B62-6B63, U+6B74, U+6B8A-6B8B, U+6BCE, U+6BD4, U+6C11, U+6C17, U+6C34, U+6C7A, U+6CD5, U+6CE8, U+6D41, U+6D88, U+6E08, U+6E21, U+6E2C, U+6E80, U+6E90, U+6E96, U+6F14, U+706B, U+70B9-70BA, U+7121, U+7136, U+719F, U+7247-7248, U+7269, U+7279, U+72B6, U+72EC, U+7372, U+7387, U+7406, U+7455, U+751F, U+7523, U+7528, U+7531, U+7533, U+753B, U+754C, U+756A, U+75B2, U+75B5, U+767A-767B, U+7684, U+76DB, U+76E3, U+76EE, U+76F4, U+76F8, U+7701, U+7740, U+7763, U+77E5, U+77ED, U+78BA, U+790E, U+793A, U+79D1-79D2, U+79DF, U+79FB, U+7A0B, U+7A0E, U+7A2E, U+7A4D, U+7A74, U+7A7A, U+7ACB, U+7AEF, U+7AF6, U+7B2C, U+7B46, U+7B49, U+7B54, U+7B56, U+7B97, U+7BA1, U+7BC0, U+7BC4, U+7BC9, U+7C21, U+7C3F, U+7D04, U+7D0D, U+7D19-7D1B, U+7D22, U+7D30, U+7D39, U+7D42, U+7D44, U+7D4C, U+7D50, U+7D71, U+7D99-7D9A, U+7DAD, U+7DCF, U+7DE8, U+7E3E, U+7F6E, U+7FA9, U+7FD2, U+8005, U+805E, U+80A2, U+80FD, U+8155, U+81EA, U+81F4, U+822C, U+82E6, U+843D, U+878D, U+884C, U+8868, U+88C1, U+88CF, U+88DC, U+8907, U+8981, U+8987, U+898B, U+898F, U+899A, U+89A7, U+89E3, U+8A08, U+8A18, U+8A2D, U+8A31, U+8A3C, U+8A50, U+8A55, U+8A66, U+8A73, U+8A8D, U+8A9E, U+8AA4, U+8AAC-8AAD, U+8AB2, U+8ABF, U+8AC7, U+8AD6, U+8AF8, U+8B58, U+8B66, U+8B72, U+8B77, U+8C61, U+8CAC, U+8CB7-8CB8, U+8CBB, U+8CC3, U+8CC7, U+8CEA, U+8CFC, U+8D08, U+8D77, U+8D85, U+8D8A, U+8DB3, U+8DF5, U+8EAB, U+8F03, U+8F38, U+8FB2, U+8FBC, U+8FD1, U+8FD4, U+8FF0, U+8FFD, U+9000-9001, U+9006, U+901A, U+9020, U+9023, U+9031-9032, U+9045, U+904B, U+904E, U+9054-9055, U+9069, U+9078, U+907F, U+9084, U+90E8, U+90FD, U+914D, U+916C, U+91CD-91CF, U+91D1, U+9332, U+9451, U+9577, U+9580, U+9589, U+958B, U+9593, U+95A2, U+9632, U+9650, U+9664, U+967A, U+9694, U+96A0, U+96A3, U+96C6, U+96E3, U+975E, U+9762, U+9805-9806, U+9808, U+9811, U+983B, U+984C-984D, U+985E, U+9A13, U+9AD8;
@@ -63,7 +66,8 @@
   --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif;
   /* 見出し・ボタン・数字だけに使う(短い文字だけ。読む文章には使わない)。どの端末でも同じ丸ゴシック(上の @font-face)。
      読み込み中とフォントにない文字は、iPhone・Mac はヒラギノ丸ゴ、Windows は Yu Gothic UI の太字 */
-  --font-display: "Fudomana Rounded", "Hiragino Maru Gothic ProN", "ヒラギノ丸ゴ ProN W4", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  /* v4: 丸文字(Fudomana Rounded)をやめ、本文と同じ端末のゴシックにした(書体ファイルは読み込まれない) */
+  --font-display: var(--font-sans);
   --font-mono: "SFMono-Regular", Consolas, Menlo, monospace;
   --fs-2xs: .6875rem;
   --fs-xs: .75rem;
@@ -85,7 +89,7 @@
   --fw-regular: 400;
   --fw-ui: 600;
   --fw-bold: 700;
-  --fw-display: 800;
+  --fw-display: 700;
 
   /* 余白(4pxグリッド) */
   --sp-1: 4px;
@@ -104,13 +108,13 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   /* ボタン・選択肢・カードの中の色の付いた囲み */
-  --radius-btn: 16px;
+  --radius-btn: 8px;
   /* 押せるタイル(ホームの小さいタイル・今週やること・目的の札・初回ガイドの選択肢など。高さ 60〜170px) */
-  --radius-tile: 18px;
+  --radius-tile: 10px;
   /* カード・グループ化したリスト */
-  --radius-card: 20px;
+  --radius-card: 12px;
   /* シート・ダイアログ */
-  --radius-lg: 24px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
   --radius: var(--radius-md);
 
@@ -204,7 +208,7 @@
   --cat-life: var(--cat-gyoho);
 
   /* ふち(押せる物の下の厚み)。--lip-h は厚さ。押すとこの分だけ沈む */
-  --lip-h: 4px;
+  --lip-h: 0px;
   --lip-neutral: #cdd8c8;
   --lip-primary: #135a36;
   --lip-success: #135a36;
@@ -260,19 +264,19 @@
   --heat-4: #1e7a4c;
 
   /* 影の代わりの「線と厚み」(ぼかさない)。名前は以前のまま */
-  --shadow-1: 0 2px 0 var(--color-border);
-  --shadow-2: 0 var(--lip-h) 0 var(--lip-neutral);
-  --shadow-3: 0 var(--lip-h) 0 var(--lip-neutral);
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
   /* シート・ダイアログは暗い幕の上に出るので影なし */
   --shadow-4: none;
   /* 画面の下に浮かぶトレイ(評価ボタン・回答バーなど): 枠と厚みで本文から離す */
-  --shadow-float: 0 0 0 2px var(--color-border), 0 var(--lip-h) 0 var(--lip-neutral);
+  --shadow-float: 0 0 0 2px var(--color-border);
   /* 置いてあるだけの面: 1px の枠線(--card-border)の外にもう 1px と、下に 2px の厚み。
      枠線が透明の部品(ほかの CSS)でも同じ形に見えるよう、外側の線は影で描く */
-  --shadow-card: 0 0 0 1px var(--color-border), 0 3px 0 var(--color-border);
-  --shadow-card-hover: 0 0 0 1px var(--color-border-strong), 0 3px 0 var(--color-border-strong);
+  --shadow-card: 0 0 0 1px var(--color-border);
+  --shadow-card-hover: 0 0 0 1px var(--color-border-strong);
   /* 押せるカード・タイル: 下のふちを濃く */
-  --shadow-tap: 0 0 0 1px var(--color-border), 0 var(--lip-h) 0 var(--lip-neutral);
+  --shadow-tap: 0 0 0 1px var(--color-border);
   /* カード・タイル・グループ化したリストの枠線 */
   --card-border: var(--color-border);
 }
@@ -372,15 +376,15 @@
   --heat-3: #2e9a62;
   --heat-4: #4cc487;
 
-  --shadow-1: 0 2px 0 var(--color-border);
-  --shadow-2: 0 var(--lip-h) 0 var(--lip-neutral);
-  --shadow-3: 0 var(--lip-h) 0 var(--lip-neutral);
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
   --shadow-4: none;
-  --shadow-float: 0 0 0 2px var(--color-border), 0 var(--lip-h) 0 var(--lip-neutral);
+  --shadow-float: 0 0 0 2px var(--color-border);
   /* ダークの枠線はほかの CSS が --color-border で 1px 足すことがあるので、外側の線は同じ色で重ねる */
-  --shadow-card: 0 0 0 1px var(--color-border), 0 3px 0 var(--color-border);
-  --shadow-card-hover: 0 0 0 1px var(--color-border-strong), 0 3px 0 var(--color-border-strong);
-  --shadow-tap: 0 0 0 1px var(--color-border), 0 var(--lip-h) 0 var(--lip-neutral);
+  --shadow-card: 0 0 0 1px var(--color-border);
+  --shadow-card-hover: 0 0 0 1px var(--color-border-strong);
+  --shadow-tap: 0 0 0 1px var(--color-border);
   --card-border: var(--color-border);
 }
 
@@ -749,7 +753,7 @@ body:not(.app-ready) .app-footer { visibility: hidden; }
   color: var(--color-primary);
   font-family: var(--font-display);
   font-weight: var(--fw-display);
-  box-shadow: 0 0 0 1px var(--color-border-strong), 0 2px 0 var(--lip-neutral);
+  box-shadow: 0 0 0 1px var(--color-border-strong);
 }
 
 /* ---------- 4. 部品 ---------- */
@@ -768,7 +772,7 @@ body:not(.app-ready) .app-footer { visibility: hidden; }
 /* 押せるカード: 下のふちを濃く厚くし、押すとその分沈む */
 .card-interactive { cursor: pointer; box-shadow: var(--shadow-tap); transition: box-shadow 60ms, transform 60ms, border-color var(--dur-2); }
 @media (hover: hover) { .card-interactive:hover { border-color: var(--color-border-strong); } }
-.card-interactive:active { transform: translateY(var(--lip-h)); box-shadow: 0 0 0 1px var(--color-border); }
+.card-interactive:active { box-shadow: 0 0 0 1px var(--color-border); }
 /* 目立たせるカード: グラデーションをやめ、淡い緑の平らな面に */
 .card.highlighted { outline: 2px solid var(--color-primary); outline-offset: 2px; animation: pulse-success var(--dur-3) var(--ease-out) 2; }
 .card-title { font-size: var(--fs-lg); font-weight: var(--fw-display); font-family: var(--font-display); color: var(--color-heading); margin: 0 0 var(--sp-2); line-height: var(--lh-tight); font-feature-settings: "palt"; }
@@ -808,11 +812,11 @@ body:not(.app-ready) .app-footer { visibility: hidden; }
   font-feature-settings: "palt";
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 var(--lip-h) 0 var(--btn-lip);
+  box-shadow: none;
   transition: background var(--dur-1), border-color var(--dur-1), color var(--dur-1), box-shadow 60ms, transform 60ms;
 }
 @media (hover: hover) { .btn:hover { background: var(--color-primary-fill-hover); } }
-.btn:active:not(:disabled) { transform: translateY(var(--lip-h)); box-shadow: 0 0 0 var(--btn-lip); }
+.btn:active:not(:disabled) { box-shadow: 0 0 0 var(--btn-lip); }
 .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 .btn.active { box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-primary); }
 .btn-secondary { --btn-lip: var(--lip-neutral); background: var(--color-surface); color: var(--color-text); border-color: var(--color-border-strong); }
@@ -1424,8 +1428,8 @@ a.topic-card { text-decoration: none; color: inherit; }
 .settings-range::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-pill); background: var(--color-border-control); }
 .settings-range::-moz-range-track { height: 6px; border-radius: var(--radius-pill); background: var(--color-border-control); }
 .settings-range::-moz-range-progress { height: 6px; border-radius: var(--radius-pill); background: var(--color-primary-fill); }
-.settings-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; border: 2px solid var(--color-surface); background: var(--color-primary-fill); box-shadow: 0 0 0 1px var(--color-primary-fill), 0 2px 0 var(--lip-primary); }
-.settings-range::-moz-range-thumb { box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--color-surface); background: var(--color-primary-fill); box-shadow: 0 0 0 1px var(--color-primary-fill), 0 2px 0 var(--lip-primary); }
+.settings-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; border: 2px solid var(--color-surface); background: var(--color-primary-fill); box-shadow: 0 0 0 1px var(--color-primary-fill); }
+.settings-range::-moz-range-thumb { box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--color-surface); background: var(--color-primary-fill); box-shadow: 0 0 0 1px var(--color-primary-fill); }
 .settings-file-label { cursor: pointer; }
 .nowrap { white-space: nowrap; }
 .target-list { display: flex; flex-direction: column; gap: var(--sp-2); margin: var(--sp-3) 0; }
@@ -1455,7 +1459,7 @@ a.topic-card { text-decoration: none; color: inherit; }
   border-radius: var(--radius-pill);
   background: var(--gold);
   color: var(--gold-ink);
-  box-shadow: 0 2px 0 var(--gold-lip);
+  box-shadow: none;
   font-variant-numeric: tabular-nums;
 }
 .streak-chip .icon { color: var(--gold-ink); }
@@ -1832,9 +1836,11 @@ a.topic-card { text-decoration: none; color: inherit; }
    <span class="sticker">${Icons.get(`flame`)}</span>
    色: 既定は緑。.sticker-gold(ごほうび)/ .sticker-warn(要注意)/ 分野は要素か親に .cat-kenri など */
 .sticker { width: 44px; height: 44px; flex-shrink: 0; display: inline-grid; place-items: center; border-radius: 50%; background: var(--sticker-bg, var(--cat, var(--sticker-primary))); color: var(--sticker-fg); }
+/* v4: 塗りつぶしの丸をやめ、分野の色を薄く敷いた角丸の面に色のアイコン(金色・要注意も同じ形) */
+.sticker { --sticker-c: var(--sticker-bg, var(--cat, var(--sticker-primary))); background: color-mix(in srgb, var(--sticker-c) 13%, transparent); color: var(--sticker-c); border-radius: var(--radius-sm); }
 .sticker-sm { width: 32px; height: 32px; }
 .sticker-lg { width: 56px; height: 56px; }
-.sticker-gold { --sticker-bg: var(--gold); color: var(--gold-ink); }
+.sticker-gold { --sticker-bg: var(--gold-icon); }
 .sticker-warn { --sticker-bg: var(--sticker-warn); }
 /* 塗りのアイコン(*-fill)をステッカーに入れたときは、中の線をステッカーの色で抜く */
 :is(.sticker, .list-row-icon, .tile-icon, .todo-icon, .topic-icon) { --icon-cut: var(--sticker-bg, var(--cat, var(--sticker-primary))); }
@@ -1892,3 +1898,9 @@ a.topic-card { text-decoration: none; color: inherit; }
 /* 塗りのアイコン(Icons の *-fill)の中の白い線・面。塗りの色の上で見える色に変えたいときは --icon-cut を指定する */
 .icon .icon-cut { stroke: var(--icon-cut, #ffffff); }
 .icon path.icon-cut[stroke="none"] { stroke: none; fill: var(--icon-cut, #ffffff); }
+
+/* ---------- v4(v16): 落ち着いた見た目 ----------
+   マスコットと紙吹雪は表示しない(作る仕組みと読み上げの扱いはそのまま。要素は残るが見えない) */
+.mascot, .confetti, .fd-burst { display: none !important; }
+/* 丸い色の面に白いアイコンの札(ステッカーと同じ形のもの)も、淡い色の面+色のアイコンにそろえる */
+html :is(.p-ic, .todo-icon, .list-row-icon, .more-row-icon) { --sticker-c: var(--sticker-bg, var(--cat, var(--sticker-primary))); background: color-mix(in srgb, var(--sticker-c) 13%, transparent); color: var(--sticker-c); border-radius: var(--radius-sm); }

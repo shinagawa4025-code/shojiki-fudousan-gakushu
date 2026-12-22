@@ -35,7 +35,7 @@
 .ox-notice .icon { color: var(--color-warning); margin-top: 1px; }
 
 /* 続きから(進行中のセッション)。模擬試験の「中断中の試験」(exam.css の .exam-resume)と同じ形: 淡い緑の面に緑の枠、48px のステッカー */
-.ox-resume { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); border-color: var(--color-primary-line); background: var(--color-primary-soft); box-shadow: 0 0 0 1px var(--color-primary-line), 0 3px 0 var(--color-primary-line); }
+.ox-resume { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); border-color: var(--color-primary-line); background: var(--color-primary-soft); box-shadow: 0 0 0 1px var(--color-primary-line); }
 .ox-resume-icon { width: 48px; height: 48px; }
 .ox-resume-icon .icon { width: 24px; height: 24px; }
 .ox-resume-main { flex: 1 1 160px; min-width: 0; }
@@ -72,14 +72,14 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 var(--lip-h) 0 var(--lip-neutral);
+  box-shadow: none;
   transition: background var(--dur-1), border-color var(--dur-1), box-shadow 60ms, transform 60ms;
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-.ox-scope-chip:active:not(:disabled) { transform: translateY(var(--lip-h)); box-shadow: 0 0 0 var(--lip-neutral); }
+.ox-scope-chip:active:not(:disabled) { box-shadow: 0 0 0 var(--lip-neutral); }
 @media (hover: hover) { .ox-scope-chip:not(:disabled):hover { border-color: var(--color-primary); } }
 .ox-scope-chip.is-wide { grid-column: 1 / -1; }
 /* ステッカー 36px に 20px のアイコン(描き直したアイコンの形が分かる大きさ) */
@@ -90,7 +90,7 @@
 .ox-chip-count { font-size: var(--fs-xs); font-weight: 600; color: var(--color-text-muted); }
 .ox-chip-unit { margin-left: 1px; }
 /* 選んでいる分野: 緑の枠と淡い緑の面、ふちも緑 */
-.ox-scope-chip[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: 0 var(--lip-h) 0 var(--lip-primary); }
+.ox-scope-chip[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: none; }
 .ox-scope-chip[aria-pressed="true"]:active { box-shadow: 0 0 0 var(--lip-primary); }
 .ox-scope-chip[aria-pressed="true"] .ox-chip-count { color: var(--color-text); }
 .ox-scope-chip:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
@@ -208,7 +208,7 @@
 .ox-btn {
   --ox-lip: var(--lip-neutral);
   /* ふちの厚さ: 2択の大きな ○ / × は 5px(いちばん大きい部品)、自信度つきの4つは選択肢と同じ 4px */
-  --ox-lip-h: 5px;
+  --ox-lip-h: 0px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -228,7 +228,7 @@
   letter-spacing: .06em;
   line-height: 1.2;
   cursor: pointer;
-  box-shadow: 0 var(--ox-lip-h) 0 var(--ox-lip);
+  box-shadow: none;
   transition: background var(--dur-1), border-color var(--dur-1), opacity var(--dur-2), box-shadow 60ms, transform 60ms;
   -webkit-user-select: none;
   user-select: none;
@@ -236,14 +236,14 @@
 }
 .ox-btn .ox-glyph { width: 60px; height: 60px; }
 .ox-btn .ox-glyph :is(circle, path) { stroke-width: 3; }
-.ox-btn:active:not(:disabled) { transform: translateY(var(--ox-lip-h)); box-shadow: 0 0 0 var(--ox-lip); }
+.ox-btn:active:not(:disabled) { background: var(--color-press); }
 /* ホバー色はマウス操作のときだけ(タッチ端末では押した後に :hover が残り、次の文で色が付いて見えるため) */
 @media (hover: hover) {
   .ox-btn-o:hover:not(:disabled) { border-color: var(--color-success); background: var(--color-success-bg); }
   .ox-btn-x:hover:not(:disabled) { border-color: var(--color-danger); background: var(--color-danger-bg); }
 }
 .ox-btn:disabled { cursor: default; }
-.ox-btn:disabled:not(.is-answer):not(.is-wrong) { opacity: .45; box-shadow: 0 2px 0 var(--ox-lip); transform: translateY(calc(var(--ox-lip-h) - 2px)); }
+.ox-btn:disabled:not(.is-answer):not(.is-wrong) { opacity: .45; box-shadow: none; }
 /* 答えたあと: 正解のボタンは緑の札(記号が弾む)、選んだ誤りは赤みのある札(揺れる) */
 .ox-btn.is-answer { --ox-lip: var(--lip-success); border-color: var(--color-success-fill); background: var(--color-success-bg); }
 .ox-btn.is-wrong { --ox-lip: var(--lip-danger); border-color: var(--color-danger-fill); background: var(--color-danger-bg); }
@@ -275,7 +275,7 @@
 .ox-btn-conf[data-level="3"] { grid-area: c3; }
 .ox-btn-conf[data-level="4"] { grid-area: c4; }
 .ox-btn-conf {
-  --ox-lip-h: var(--lip-h);
+  --ox-lip-h: 0px;
   flex-direction: row;
   gap: var(--sp-2);
   min-height: 68px;

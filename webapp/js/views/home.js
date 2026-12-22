@@ -449,7 +449,7 @@ window.Views.home = (function () {
     return { kind: `actions`, value: DAILY_GOAL, done: ctx.todayCount, met: ctx.todayCount >= DAILY_GOAL };
   }
 
-  // ---- 記録のカウンター(連続日数・今日の目標・バッジ)。押すとそれぞれの記録・設定へ ----
+  // ---- 記録のカウンター(今日の復習・今日の目標・連続日数)。押すとそれぞれの画面・設定へ ----
   function statusEl(ctx) {
     const n = Math.max(0, Math.floor(num(ctx.streak)));
     // 今日まだ学習していない間は炎を消しておく(昨日までの連続はそのまま数える)
@@ -465,28 +465,31 @@ window.Views.home = (function () {
     const shown = Math.min(done, goal);
     const fill = shown ? `<circle class="ring-fill" cx="20" cy="20" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - shown / goal)).toFixed(1)}"/>` : ``;
     const goalLabel = `今日の目標 ${minutes ? `${done}分/${goal}分` : `${done}/${goal}回`}${met ? `(達成)` : ``}`;
-    const badges = Math.max(0, Math.floor(num(ctx.badges)));
+    // v16: バッジの数の代わりに「今日の復習」(今日評価した枚数 / 今日の分=評価済み+残り)。押すと復習へ
+    const revDone = window.Srs && Srs.reviewedToday ? safe(() => Srs.reviewedToday().length, 0) : 0;
+    const revTotal = revDone + Math.max(0, Math.floor(num(ctx.due)));
+    const revLabel = revTotal ? `今日の復習 ${revDone}/${revTotal}枚${revDone >= revTotal ? `(完了)` : ``}` : `今日の復習 なし`;
     const sec = el(`section`, `home-stats`);
     sec.setAttribute(`aria-label`, `学習の記録`);
     sec.innerHTML = `
-      <a class="stat stat-streak${lit ? `` : ` is-off`}" href="#progress" aria-label="${streakLabel}">
-        ${sticker(`flame-fill`, `sticker-sm sticker-gold`, 20)}
-        <span class="stat-text" aria-hidden="true"><span class="stat-num"><b>${n}</b><small>日</small></span><span class="stat-label">連続</span></span>
+      <a class="stat stat-review" href="#review" aria-label="${revLabel}">
+        ${sticker(`repeat`, `sticker-sm`, 20)}
+        <span class="stat-text" aria-hidden="true"><span class="stat-num"><b>${revDone}</b><small><span class="stat-of">/${revTotal}</span>枚</small></span><span class="stat-label">今日の復習</span></span>
       </a>
       <a class="stat stat-goal${met ? ` is-met` : ``}" href="#settings/goal" aria-label="${goalLabel}">
         <span class="stat-ring" aria-hidden="true"><svg class="ring-svg" viewBox="0 0 40 40"><circle class="ring-track" cx="20" cy="20" r="${R}"/>${fill}</svg>${ic(met ? `check` : `bolt`, 16)}</span>
         <span class="stat-text" aria-hidden="true"><span class="stat-num"><b>${done}</b><small><span class="stat-of">/${goal}</span>${minutes ? `分` : `回`}</small></span><span class="stat-label">今日の目標</span></span>
       </a>
-      <a class="stat stat-badge" href="#progress/badges" aria-label="バッジ ${badges}個">
-        ${sticker(`medal`, `sticker-sm sticker-gold`, 20)}
-        <span class="stat-text" aria-hidden="true"><span class="stat-num"><b>${badges}</b><small>個</small></span><span class="stat-label">バッジ</span></span>
+      <a class="stat stat-streak${lit ? `` : ` is-off`}" href="#progress" aria-label="${streakLabel}">
+        ${sticker(`flame`, `sticker-sm`, 20)}
+        <span class="stat-text" aria-hidden="true"><span class="stat-num"><b>${n}</b><small>日</small></span><span class="stat-label">連続</span></span>
       </a>`;
     // 前に見せたときより増えた数だけ数え上げる(js/motion.js。このタブの中で覚える)
     if (window.Motion) {
       const b = sec.querySelectorAll(`.stat-num b`);
-      Motion.countUp(b[0], n, `streak`);
+      Motion.countUp(b[0], revDone, `review`);
       Motion.countUp(b[1], done, `goal-${g.kind}`);
-      Motion.countUp(b[2], badges, `badges`);
+      Motion.countUp(b[2], n, `streak`);
     }
     return sec;
   }
@@ -520,7 +523,8 @@ window.Views.home = (function () {
 
   function greetEl(ctx, st, go) {
     const m = moodOf(ctx, st);
-    const art = window.Mascot && Mascot.svg ? Mascot.svg(m.face, 84, { className: `home-mascot` }) : ``;
+    // v16: 落ち着いた見た目にするため、ホームのあいさつにはマスコットを出さない(ひとことだけ)
+    const art = ``;
     const sec = el(`section`, `home-greet${art ? `` : ` no-mascot`}`);
     sec.setAttribute(`aria-labelledby`, `home-hello`);
     sec.innerHTML = `

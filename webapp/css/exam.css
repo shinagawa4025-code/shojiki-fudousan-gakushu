@@ -20,16 +20,16 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 var(--lip-h) 0 var(--lip-neutral);
+  box-shadow: none;
   transition: background var(--dur-1), border-color var(--dur-1), box-shadow 60ms, transform 60ms;
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-.exam-format:active { transform: translateY(var(--lip-h)); box-shadow: 0 0 0 var(--lip-neutral); }
+.exam-format:active { box-shadow: 0 0 0 var(--lip-neutral); }
 @media (hover: hover) { .exam-format:hover { border-color: var(--color-primary); } }
-.exam-format[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: 0 var(--lip-h) 0 var(--lip-primary); }
+.exam-format[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: none; }
 .exam-format[aria-pressed="true"]:active { box-shadow: 0 0 0 var(--lip-primary); }
 .exam-format-sticker { width: 44px; height: 44px; }
 .exam-format-sticker .icon { stroke-width: 2.4; }
@@ -107,7 +107,7 @@
   gap: var(--sp-3) var(--sp-4);
   border-color: var(--color-primary-line);
   background: var(--color-primary-soft);
-  box-shadow: 0 0 0 1px var(--color-primary-line), 0 3px 0 var(--color-primary-line);
+  box-shadow: 0 0 0 1px var(--color-primary-line);
 }
 .exam-resume-icon { width: 48px; height: 48px; }
 .exam-resume-main { flex: 1 1 200px; min-width: 0; }
@@ -243,7 +243,7 @@ body.exam-active .subnav { display: none; }
   border: 2px solid var(--color-border);
   border-radius: 16px;
   background: var(--color-surface);
-  box-shadow: 0 2px 0 var(--color-border);
+  box-shadow: none;
   /* 4択の記述ア〜エ(practice.css の .quiz-card .stmt-text)と同じ大きさ */
   font-size: .9375rem;
   line-height: 1.7;
@@ -292,7 +292,7 @@ body.exam-active .subnav { display: none; }
   background: var(--color-surface);
   color: var(--color-text-muted);
   font-size: var(--fs-base);
-  box-shadow: 0 2px 0 var(--lip-neutral);
+  box-shadow: none;
 }
 .exam-choice-text { flex: 1 1 auto; min-width: 0; }
 @media (hover: hover) {
@@ -356,13 +356,13 @@ body.exam-active .subnav { display: none; }
   font-weight: var(--fw-display);
   cursor: pointer;
   padding: 0;
-  box-shadow: 0 3px 0 var(--lip-neutral);
+  box-shadow: none;
   transition: background var(--dur-1), border-color var(--dur-1), box-shadow 60ms, transform 60ms;
   touch-action: manipulation;
 }
-.exam-nav-cell:active { transform: translateY(3px); box-shadow: 0 0 0 var(--lip-neutral); }
+.exam-nav-cell:active { box-shadow: 0 0 0 var(--lip-neutral); }
 @media (hover: hover) { .exam-nav-cell:not(.is-answered):hover { border-color: var(--color-primary); } }
-.exam-nav-cell.is-answered { background: var(--color-primary-fill); border-color: var(--color-primary-fill); color: var(--color-on-primary); box-shadow: 0 3px 0 var(--lip-primary); }
+.exam-nav-cell.is-answered { background: var(--color-primary-fill); border-color: var(--color-primary-fill); color: var(--color-on-primary); box-shadow: none; }
 .exam-nav-cell.is-flagged { border-color: var(--gold-icon); }
 .exam-nav-cell.is-flagged::after {
   content: "";
@@ -435,7 +435,7 @@ body.exam-active .subnav { display: none; }
 
 /* 得点のカード: マスコット+大きな得点+目安の札。目安ライン到達は金色の枠と厚み・金色の得点・金色の札 */
 .exam-result-hero { padding: var(--sp-5); }
-.exam-result-hero.is-pass { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 3px 0 var(--gold-lip); }
+.exam-result-hero.is-pass { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
 .exam-result-top { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-4); }
 .exam-result-mascot { width: 88px; height: 88px; }
 .exam-result-scorebox { display: flex; flex: 1 1 auto; flex-direction: column; align-items: flex-start; gap: var(--sp-2); min-width: 0; }
@@ -557,8 +557,8 @@ body.exam-active .subnav { display: none; }
 .exam-review-legend { margin: 0 0 var(--sp-2); font-size: var(--fs-xs); color: var(--color-text-muted); }
 /* 記述ア〜エ・選択肢: 1つずつの白い札に、○ / × の丸い印 */
 .exam-review-list { list-style: none; margin: 0 0 var(--sp-3); padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-.exam-review-choice { display: flex; gap: var(--sp-2); align-items: flex-start; padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2); border-radius: 14px; border: 2px solid var(--color-border); background: var(--color-surface); box-shadow: 0 2px 0 var(--color-border); }
-.exam-review-choice.is-answer { border-color: var(--color-success-fill); box-shadow: 0 2px 0 var(--lip-success); }
+.exam-review-choice { display: flex; gap: var(--sp-2); align-items: flex-start; padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2); border-radius: 14px; border: 2px solid var(--color-border); background: var(--color-surface); box-shadow: none; }
+.exam-review-choice.is-answer { border-color: var(--color-success-fill); box-shadow: none; }
 .exam-mark { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: var(--fs-sm); line-height: 1; color: var(--color-on-primary); }
 .exam-mark.is-true { background: var(--color-success-fill); }
 .exam-mark.is-false { background: var(--color-danger-fill); }
