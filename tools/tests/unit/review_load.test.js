@@ -1,5 +1,5 @@
 // v15: 復習がたまりすぎないように(js/srs.js・js/stats.js)と、月ごとの範囲(js/freq.js の month*・js/recommend.js)。Node
-// - 「難しい」は少なくとも1日ずつのびる / 長く覚えていたカードの「もう一度」は元の間隔の2割から再開 / 4択・○×の間違い(softLapse)
+// - v16.1: 間隔は最短2週間・最長半年(「普通」「難しい」「簡単」・「もう一度」の再開・4択・○×の間違い(softLapse)・今ある予定の付け替え)
 // - 1日の復習の上限(並び・今日評価した分・「もう一度」で戻ったカード)/ 復習が多い日は新しい用語を出さない / 新しい用語の標準は5語
 // - 月ごとの範囲: オフなら何もしない・今月の範囲のテーマ・まとめたテーマ 'month'・新しい用語の候補・今日のメニュー
 'use strict';
@@ -18,49 +18,89 @@ function setup(opts) {
   return { env, ctx: env.ctx, S: env.ctx.Srs };
 }
 
-test('「難しい」は少なくとも1日ずつのびる(間隔1日のカードがずっと翌日のままにならない)', (t) => {
+test('v16.1: 「普通」は 2週間 → 1か月 → 間隔 × 覚えやすさ、最長180日。「難しい」も2週間以上・「簡単」は初回3週間', (t) => {
   const { S } = setup();
-  let c = S.nextCard(null, 2);
+  let c = S.nextCard(null, 3);
   const seen = [c.interval];
-  for (let i = 0; i < 4; i++) { c = S.nextCard(c, 2); seen.push(c.interval); }
-  t.eq(seen, [1, 2, 3, 4, 5], '1日 → 2日 → 3日 …');
-  t.eq(S.nextCard(card({ interval: 10 }), 2).interval, 12, '長い間隔は今までどおり1.2倍');
+  for (let i = 0; i < 5; i++) { c = S.nextCard(c, 3); seen.push(c.interval); }
+  t.eq(seen, [14, 30, 75, 180, 180, 180], '2週間 → 1か月 → 75日 → 半年(上限)');
+  t.ok(seen.every((d) => d >= S.MIN_INTERVAL && d <= S.MAX_INTERVAL) && S.MIN_INTERVAL === 14 && S.MAX_INTERVAL === 180, '14日〜180日', seen);
+  let h = S.nextCard(null, 2);
+  const hard = [h.interval];
+  for (let i = 0; i < 3; i++) { h = S.nextCard(h, 2); hard.push(h.interval); }
+  t.eq(hard, [14, 17, 20, 24], '難しい: 2週間から少しずつ(1.2倍・少なくとも1日)');
+  t.eq(S.nextCard(card({ interval: 100 }), 2).interval, 120, '長い間隔は1.2倍');
+  t.eq(S.nextCard(card({ interval: 170 }), 2).interval, 180, '難しいも半年まで');
+  const e = S.nextCard(null, 4);
+  t.eq(e.interval, 21, 'はじめての「簡単」は3週間');
+  const e2 = S.nextCard(e, 4);
+  t.ok(e2.interval > S.nextCard(e, 3).interval && e2.interval <= 180, '簡単は普通より長い(半年まで)', e2);
+  t.eq(S.nextCard(card({ interval: 3000, reps: 9 }), 3).interval, 180, '壊れた大きな間隔も半年まで');
+  t.eq(S.preview(null), { 1: 0, 2: 14, 3: 14, 4: 21 }, 'ボタンに出す日数(未学習)');
 });
 
-test('長く覚えていたカードの「もう一度」は、覚え直したあと元の間隔の2割から再開する', (t) => {
+test('長く覚えていたカードの「もう一度」は、今日もう一度出し、覚え直したあとは元の間隔の2割(ただし2週間以上)から再開する', (t) => {
   const { S } = setup();
   const again = S.nextCard(card({ interval: 30, reps: 5 }), 1);
-  t.ok(again.interval === 0 && again.reps === 0 && again.relearn === 6 && again.dueDate === T, 'もう一度: 今日・再開の間隔は 30日の2割 = 6日', again);
+  t.ok(again.interval === 0 && again.reps === 0 && again.relearn === 14 && again.dueDate === T, 'もう一度: 今日・再開は 30日の2割(6日)ではなく2週間', again);
   const good = S.nextCard(again, 3);
-  t.ok(good.interval === 6 && good.reps === 2 && good.relearn === undefined, '普通: 1日からではなく6日後', good);
+  t.ok(good.interval === 14 && good.reps === 2 && good.relearn === undefined, '普通: 2週間後', good);
   const next = S.nextCard(good, 3);
-  t.ok(next.interval > 6, 'その次は今までどおり間隔 × 覚えやすさでのびる', next);
+  t.ok(next.interval >= 30, 'その次は間隔 × 覚えやすさ(1か月以上)', next);
   const easy = S.nextCard(again, 4);
-  t.ok(easy.interval >= 7 && easy.relearn === undefined, '簡単は普通より長い', easy);
+  t.ok(easy.interval > 14 && easy.relearn === undefined, '簡単は普通より長い', easy);
   const twice = S.nextCard(again, 1);
-  t.eq(twice.relearn, 6, '覚え直し中にもう一度押しても再開の間隔は変わらない');
+  t.eq(twice.relearn, 14, '覚え直し中にもう一度押しても再開の間隔は変わらない');
+  const longer = S.nextCard(card({ interval: 150, reps: 6 }), 1);
+  t.eq(longer.relearn, 30, '150日のカードは2割の30日から');
   const young = S.nextCard(card({ interval: 3 }), 1);
-  t.ok(young.relearn === undefined && S.nextCard(young, 3).interval === 1, '間隔5日未満のカードは今までどおり1日から', young);
+  t.ok(young.relearn === undefined && S.nextCard(young, 3).interval === 14, '間隔5日未満のカードは最初の2週間から', young);
   const broken = S.nextCard(card({ interval: 0, reps: 0, relearn: 'x' }), 3);
-  t.ok(broken.interval === 1 && broken.relearn === undefined, '壊れた再開の値は使わない', broken);
+  t.ok(broken.interval === 14 && broken.relearn === undefined, '壊れた再開の値は使わない', broken);
 });
 
-test('4択・○×の間違い(softLapse): 覚えはじめは今日の「もう一度」、覚えた用語は間隔を半分にして期限を早める', (t) => {
+test('4択・○×の間違い(softLapse): 覚えはじめは今日の「もう一度」、覚えた用語は間隔を半分(2週間以上)にして期限を早める', (t) => {
   const { ctx, S } = setup();
   const terms = ctx.AppIndex.allTerms.filter((x) => x.worksOnly !== true).map((x) => x.id);
   setKey(ctx, 'srsCards', {
-    [terms[0]]: card({ interval: 20, reps: 4, dueDate: '2027-01-30' }),
+    [terms[0]]: card({ interval: 60, reps: 4, dueDate: '2027-02-28' }),
     [terms[1]]: card({ interval: 1, reps: 1, dueDate: '2027-01-13' }),
-    [terms[2]]: card({ interval: 10, reps: 3, dueDate: '2027-01-14' }),
+    [terms[2]]: card({ interval: 20, reps: 3, dueDate: '2027-01-14' }),
   });
   const a = S.softLapse(terms[0], { silent: true });
-  t.ok(a.interval === 10 && a.dueDate === '2027-01-22' && a.reps === 4 && a.lastGrade === 3 && Math.abs(a.ease - 2.4) < 1e-9, '20日 → 10日後・回数はそのまま', a);
+  t.ok(a.interval === 30 && a.dueDate === '2027-02-11' && a.reps === 4 && a.lastGrade === 3 && Math.abs(a.ease - 2.4) < 1e-9, '60日 → 30日後・回数はそのまま', a);
   const b = S.softLapse(terms[1], { silent: true });
   t.ok(b.interval === 0 && b.dueDate === T && b.lastGrade === 1, '間隔1日は今日の「もう一度」', b);
   const c = S.softLapse(terms[2], { silent: true });
-  t.ok(c.interval === 5 && c.dueDate === '2027-01-14', '今の期限のほうが早ければそのまま', c);
+  t.ok(c.interval === 14 && c.dueDate === '2027-01-14', '半分(10日)でも2週間・今の期限のほうが早ければそのまま', c);
   const d = S.softLapse(terms[3], { silent: true });
   t.ok(d.interval === 0 && d.dueDate === T && d.lastGrade === 1, 'カードがなければ今日の「もう一度」(今までどおり)', d);
+});
+
+test('v16.1 の付け替え(applyV161Once): 明日以降の2週間未満の予定は前の復習から2週間後へ・半年より先は半年後・期限の来たカードはそのまま・1回だけ', (t) => {
+  const { ctx, S } = setup();
+  const terms = ctx.AppIndex.allTerms.filter((x) => x.worksOnly !== true).map((x) => x.id);
+  setKey(ctx, 'srsCards', {
+    [terms[0]]: card({ interval: 6, reps: 2, dueDate: '2027-01-15' }),
+    [terms[1]]: card({ interval: 1, reps: 1, dueDate: T }),
+    [terms[2]]: card({ interval: 400, reps: 8, dueDate: '2028-01-01' }),
+    [terms[3]]: card({ interval: 30, reps: 3, dueDate: '2027-02-01' }),
+    [terms[4]]: card({ interval: 2, reps: 1, dueDate: '2027-01-11' }),
+  });
+  const moved = S.applyV161Once();
+  const c = getKey(ctx, 'srsCards');
+  t.ok(c[terms[0]].dueDate === '2027-01-23' && c[terms[0]].interval === 14, '6日後の予定(前の復習 1/9)→ 1/9 から2週間の 1/23', c[terms[0]]);
+  t.ok(c[terms[1]].dueDate === T && c[terms[1]].interval === 1, '今日の分はそのまま', c[terms[1]]);
+  t.ok(c[terms[2]].dueDate === '2027-07-11' && c[terms[2]].interval === 180, '半年より先は半年後(180日)', c[terms[2]]);
+  t.eq(c[terms[3]], card({ interval: 30, reps: 3, dueDate: '2027-02-01' }), '2週間以上の予定は変えない');
+  t.ok(c[terms[4]].dueDate === '2027-01-11', '期限が過ぎたカードもそのまま', c[terms[4]]);
+  t.ok(moved === 2 && getKey(ctx, 'srsV161') === true, '動かした数・済んだ印', moved);
+  setKey(ctx, 'srsCards', { [terms[0]]: card({ interval: 3, reps: 1, dueDate: '2027-01-14' }) });
+  t.eq(S.applyV161Once(), 0, '2回目は何もしない');
+  t.eq(getKey(ctx, 'srsCards')[terms[0]].dueDate, '2027-01-14', '2回目は付け替えない');
+  const fresh = setup();
+  t.eq(fresh.S.applyV161Once(), 0, 'カードがない人は何もしない');
+  t.ok(getKey(fresh.ctx, 'srsV161') == null, 'カードがない人には印も付けない(あとで読み込んだ古い記録を付け替えられるように)');
 });
 
 test('1日の復習の上限: 標準10枚・忘れやすいカードから・今日評価した分を数える・「もう一度」で戻ったカードは数え直さない', (t) => {

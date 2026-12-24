@@ -68,6 +68,7 @@ function heavy() {
   const cards = {};
   AppIndex.allTerms.forEach((t) => { cards[t.id] = { ease: 2.1 + rand(), interval: rnd(120), reps: rnd(8), dueDate: DateUtil.addDays(today, rnd(60) - 10), lastGrade: 1 + rnd(4) }; });
   set('srsCards', cards);
+  set('srsV161', true); // v16.1 の間隔で作った記録として扱う(起動時の付け替えをしない)
   set('srsMigrated', true);
   const auto = {};
   AppIndex.allTerms.forEach((t) => { auto[t.id] = { wrong: rnd(6), correct: rnd(10) }; });
@@ -119,6 +120,7 @@ function learn(opts) {
   terms.slice(20, 20 + dueN).forEach((t) => { cards[t.id] = { ease: 2.5, interval: 3, reps: 2, dueDate: y, lastGrade: 3 }; });
   terms.slice(40, 46).forEach((t) => { cards[t.id] = { ease: 2.5, interval: 4, reps: 2, dueDate: DateUtil.addDays(today, 2), lastGrade: 3 }; });
   set('srsCards', cards);
+  set('srsV161', true); // v16.1 の間隔で作った記録として扱う(起動時の付け替えをしない)
   set('srsMigrated', true);
   set('seenReviewTip', true);
   if (opts && opts.newLimit != null) set('reviewNewLimit', opts.newLimit);
@@ -155,6 +157,7 @@ function rich() {
   const cards = {};
   AppIndex.allTerms.forEach((t, i) => { if (i % 2 === 0) cards[t.id] = { ease: 2.3, interval: [1, 3, 9, 15, 30, 60][i % 6], reps: 1 + (i % 6), dueDate: DateUtil.addDays(today, (i % 9) - 2), lastGrade: 3 }; });
   set('srsCards', cards);
+  set('srsV161', true); // v16.1 の間隔で作った記録として扱う(起動時の付け替えをしない)
   set('srsMigrated', true);
   const known = {};
   AppIndex.allTerms.forEach((t, i) => { if (i % 3 === 0) known[t.id] = true; });

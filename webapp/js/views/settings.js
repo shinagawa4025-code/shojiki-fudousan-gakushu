@@ -26,7 +26,7 @@ window.Views.settings = (function () {
     kakomonLog: `object`,
     reviewNewLimit: `number`, ttsRate: `number`, lastBackupAt: `number`, backupNoteDismissedAt: `number`,
     installNoteDismissedAt: `number`, schemaVersion: `number`,
-    srsMigrated: `boolean`, seenReviewTip: `boolean|number|string`,
+    srsMigrated: `boolean`, srsV161: `boolean`, seenReviewTip: `boolean|number|string`,
     lastTopic: `string`, themePreference: `string`, seenWhatsNew: `string`, glossaryMode: `string`, audience: `string`,
   };
   const KNOWN_KEYS = new Set(Object.keys(KEY_TYPES));

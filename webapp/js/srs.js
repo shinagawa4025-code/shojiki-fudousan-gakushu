@@ -7,8 +7,17 @@
 //   - 「難しい」は少なくとも1日ずつ間隔をのばす(以前は間隔1日のカードがずっと翌日のままだった)
 //   - 間隔5日以上のカードで「もう一度」を押したら、覚え直したあとは1日からではなく元の間隔の2割から再開する(relearn)
 //   - 4択・○×で間違えたとき(softLapse): 間隔2日以上のカードは振り出しに戻さず、間隔を半分にして期限を早める
+// v16.1: 復習の間隔を「最短2週間・最長半年」にした(利用者の要望。復習が多すぎて先に進めないため)
+//   - 「普通」: 2週間 → 1か月 → 間隔 × 覚えやすさ(約2.5倍)… 最長180日。「難しい」も2週間以上。「簡単」は初回3週間、以降も「普通」より長い
+//   - 「もう一度」は今日もう一度出し、次の「普通」で2週間(長く覚えていたカードは元の間隔の2割。ただし2週間以上)
+//   - 4択・○×の間違い(softLapse)は間隔を半分にするが2週間より短くしない
+//   - 今ある予定の付け替えは rescheduleForV161。起動時に applyV161Once が1回だけ行い、済んだ印を Storage `srsV161` に残す
+//     (カードがまだない人は何もしない。あとで古いバックアップを読み込んだときも、次の起動で1回付け替える)
 window.Srs = (function () {
-  const MAX_INTERVAL = 3650; // 次の復習までの最大日数(10年)
+  const MIN_INTERVAL = 14; // 評価したあと次の復習までの最短の日数(2週間。「もう一度」で今日に戻すときを除く)
+  const MAX_INTERVAL = 180; // 次の復習までの最長の日数(半年)
+  const FIRST_EASY = 21; // はじめての「簡単」の間隔(3週間)
+  const SECOND_GOOD = 30; // 2回目の「普通」の間隔(1か月)
   const DEFAULT_DAILY_LIMIT = 10; // 1日に出す復習カードの標準の上限(新しい用語は別。0 は上限なし)
   const DAILY_LIMIT_MAX = 300;
   const NEW_PAUSE_RATIO = 0.8; // 期限の来た復習が上限のこの割合以上なら、その日は新しい用語を出さない
@@ -80,13 +89,13 @@ window.Srs = (function () {
     const relearning = card.reps === 0 && !!card.relearn;
     if (g === 1) { // もう一度
       // 長く覚えていたカードは、覚え直したあと元の間隔の2割から再開する(覚え直し中にもう一度押したときは、前の値をそのまま使う)
-      if (card.interval >= RELEARN_MIN) card.relearn = Math.max(1, Math.round(card.interval * RELEARN_RATIO));
+      if (card.interval >= RELEARN_MIN) card.relearn = Math.max(MIN_INTERVAL, Math.round(card.interval * RELEARN_RATIO));
       card.reps = 0;
       card.interval = 0;
       card.ease = Math.max(1.3, card.ease - 0.2);
     } else if (g === 2) { // 難しい
-      // 少なくとも1日ずつのばす(1日 → 2日 → 3日 …。以前は間隔1日のカードがずっと翌日のままだった)
-      card.interval = Math.max((card.interval || 0) + 1, Math.round((card.interval || 1) * 1.2));
+      // 少なくとも1日ずつのばし、2週間より短くしない(v16.1)
+      card.interval = Math.max(MIN_INTERVAL, (card.interval || 0) + 1, Math.round((card.interval || 1) * 1.2));
       card.ease = Math.max(1.3, card.ease - 0.15);
       card.reps += 1;
     } else if (g === 3) { // 普通
@@ -96,7 +105,8 @@ window.Srs = (function () {
       // 「普通」より短くならないようにする(2回目の復習は「普通」が6日固定のため、計算だけだと4日になることがあった)
       card.interval = relearning
         ? Math.max(card.relearn + 1, Math.round(card.relearn * 1.3))
-        : Math.max(goodInterval(card) + 1, Math.round((card.interval || 1) * card.ease * 1.3) + 1);
+        : card.reps === 0 ? FIRST_EASY
+          : Math.max(goodInterval(card) + 1, Math.round((card.interval || 1) * card.ease * 1.3) + 1);
       card.ease += 0.15;
       card.reps = relearning ? 2 : card.reps + 1;
     }
@@ -108,11 +118,46 @@ window.Srs = (function () {
     return card;
   }
 
-  // 「普通」の次の間隔。間隔が0のまま(壊れたインポートなど)でも、少なくとも翌日にする(今日のままだと毎回出題され続ける)
+  // 「普通」の次の間隔(v16.1: 初回2週間・2回目1か月・以降は間隔 × 覚えやすさで、1か月より短くしない。上限は nextCard で180日に切る)
   function goodInterval(card) {
-    if (card.reps === 0) return 1;
-    if (card.reps === 1) return 6;
-    return Math.max(1, Math.round(card.interval * card.ease));
+    if (card.reps === 0) return MIN_INTERVAL;
+    if (card.reps === 1) return SECOND_GOOD;
+    return Math.max(SECOND_GOOD, Math.round(card.interval * card.ease));
+  }
+
+  // v16.1 の移行: 今ある予定を新しい間隔に合わせる(1回だけ。storage.js の版3)。
+  // 期限がまだ来ていない(明日以降の)カードで間隔が2週間より短いものは、前に復習した日(期限 − 間隔)から2週間後へずらし、間隔を2週間にする。
+  // 期限が今日から半年より先のカードは半年後にし、間隔も半年までにする。期限が来ているカード(今日の復習に出るもの)はそのまま
+  function rescheduleForV161(cards, today) {
+    const out = {};
+    let moved = 0;
+    const limit = addDays(today, MAX_INTERVAL);
+    Object.keys(cards || {}).forEach((id) => {
+      const c = cards[id];
+      if (!Storage.isPlainObject(c) || typeof c.dueDate !== `string` || !DateUtil.isValid(c.dueDate)) { out[id] = c; return; }
+      const card = Object.assign({}, c);
+      const iv = Math.max(0, Number(card.interval) || 0);
+      if (card.dueDate > today && iv < MIN_INTERVAL) {
+        const base = addDays(card.dueDate, -Math.floor(iv));
+        const due = addDays(base, MIN_INTERVAL);
+        if (due > card.dueDate) { card.dueDate = due; moved += 1; }
+        card.interval = MIN_INTERVAL;
+      }
+      if (card.dueDate > limit) { card.dueDate = limit; moved += 1; }
+      if (iv > MAX_INTERVAL) card.interval = MAX_INTERVAL;
+      if (Number(card.relearn) > MAX_INTERVAL) card.relearn = MAX_INTERVAL;
+      out[id] = card;
+    });
+    return { cards: out, moved };
+  }
+
+  function applyV161Once() {
+    if (Storage.get(`srsV161`, false) === true) return 0;
+    const cards = getAllCards();
+    if (!Object.keys(cards).length) return 0;
+    const res = rescheduleForV161(cards, todayStr());
+    if (Storage.set(`srsCards`, res.cards) !== false) Storage.set(`srsV161`, true);
+    return res.moved;
   }
 
   // 各評価を付けた場合の次回までの日数 { 1: 0, 2: n, 3: n, 4: n }
@@ -162,7 +207,7 @@ window.Srs = (function () {
     const card = Object.assign(DEFAULT_CARD(), prev);
     card.ease = Math.max(1.3, (Number(card.ease) || 2.5) - 0.1);
     card.reps = Math.max(0, Math.floor(Number(card.reps) || 0));
-    card.interval = Math.max(1, Math.floor(iv / 2));
+    card.interval = Math.min(MAX_INTERVAL, Math.max(MIN_INTERVAL, Math.floor(iv / 2)));
     const due = addDays(todayStr(), card.interval);
     card.dueDate = typeof prev.dueDate === `string` && DateUtil.isValid(prev.dueDate) && prev.dueDate < due ? prev.dueDate : due;
     delete card.relearn;
@@ -253,7 +298,7 @@ window.Srs = (function () {
 
   return {
     migrateIfNeeded, getCard, getAllCards, isDue, getDueTermIds, getReviewDueIds, grade, nextCard, preview, intervalLabel, restore, todayStr, addDays,
-    softLapse, dailyLimit, reviewedToday, noteReviewed, unnoteReviewed, todayReviewIds, deferredCount, newCardsPaused,
+    softLapse, rescheduleForV161, applyV161Once, MIN_INTERVAL, MAX_INTERVAL, dailyLimit, reviewedToday, noteReviewed, unnoteReviewed, todayReviewIds, deferredCount, newCardsPaused,
     DEFAULT_DAILY_LIMIT, DAILY_LIMIT_MAX,
   };
 })();

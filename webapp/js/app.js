@@ -387,6 +387,8 @@
     // 初回から「新しくなりました」カードを出す
     step(`初回ガイド`, () => { if (window.Onboarding && Onboarding.maybeShow) Onboarding.maybeShow(); });
     step(`保存データの移行`, () => { if (Storage.migrate) Storage.migrate(); else Srs.migrateIfNeeded(); });
+    // v16.1: 復習の間隔を最短2週間・最長半年にしたので、今ある予定を1回だけ合わせる(js/srs.js)
+    step(`復習の予定の付け替え`, () => { if (window.Srs && Srs.applyV161Once) Srs.applyV161Once(); });
     step(`ナビ`, () => Nav.mount());
     step(`テーマ`, initThemeToggle);
     step(`検索`, initGlobalSearch);

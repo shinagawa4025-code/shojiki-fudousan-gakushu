@@ -12,7 +12,7 @@ window.Onboarding = (function () {
   // (v14: 出題頻度ランク・数字まとめドリル・比較表・レベルと今日のチャレンジ・条文穴埋め。v13 以前のお知らせを見ていない人には前の版の行も足す)
   const WHATS_NEW = `v14`;
   // 起動時に自動で書き込まれる・ガイド自身が使うキー、学習記録ではないキーは「既存ユーザー」の判定に含めない
-  const IGNORE_KEYS = [`themePreference`, `ttsRate`, `oxPrefs`, `quizPrefs`, `srsMigrated`, `schemaVersion`, `onboardingDone`, `seenWhatsNew`,
+  const IGNORE_KEYS = [`themePreference`, `ttsRate`, `oxPrefs`, `quizPrefs`, `srsMigrated`, `srsV161`, `schemaVersion`, `onboardingDone`, `seenWhatsNew`,
     `lastBackupAt`, `backupNoteDismissedAt`, `installNoteDismissedAt`, `learnerProfile`, `seenReviewTip`, `glossaryMode`, `audience`,
     // v12: 開いただけで作られる記録・設定(学習した記録ではない)
     `studyTime`, `studyTimeLock`, `dailyGoal`, `goalDays`, `badges`, `answerPrefs`, `predictPrefs`, `planPrefs`,
